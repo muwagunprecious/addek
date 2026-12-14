@@ -13,7 +13,7 @@ import { ArrowRight, Volume2, VolumeX } from "lucide-react";
  * Hero image: swap this URL for `/images/hero.jpg` once your custom ADDEK photo is saved in `public/images/hero.jpg`.
  */
 const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=2000&q=85";
+  "https://images.unsplash.com/photo-1589003077984-894e133dabab?auto=format&fit=crop&w=2000&q=85";
 
 const VOICES = [
   {
@@ -99,9 +99,9 @@ export default function Hero() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={HERO_IMAGE}
-          alt="A woman smiling in a warm, sunlit living room"
+          alt="ADDEK hybrid multilingual smart speaker"
           fetchPriority="high"
-          className="h-full w-full object-cover object-[center_30%]"
+          className="h-full w-full object-cover object-center"
         />
       </motion.div>
 
