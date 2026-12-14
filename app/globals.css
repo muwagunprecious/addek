@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --addek-lemon: #C8F000;
+  --addek-black: #080A08;
+  --addek-white: #FFFFFF;
+  --addek-neutral-50: #F8F9F5;
+  --addek-neutral-100: #F3F5EF;
+  --addek-neutral-200: #E8EAE3;
+  --addek-neutral-300: #D5D8CE;
+  --addek-neutral-400: #A5AA9D;
+  --addek-neutral-500: #747A6D;
+  --addek-neutral-600: #555B50;
+  --addek-neutral-700: #353A32;
+  --addek-neutral-800: #1C201B;
+  --addek-neutral-900: #080A08;
+  --addek-border-dark: #292D27;
+  --addek-success: #3A8B43;
+  --addek-error: #D64545;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-lemon: var(--addek-lemon);
+  --color-ink: var(--addek-black);
+  --color-surface-muted: var(--addek-neutral-100);
+  --color-border-subtle: var(--addek-neutral-200);
+  --color-border-dark: var(--addek-border-dark);
+  --color-text-secondary: var(--addek-neutral-600);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  background-color: #FFFFFF;
+  color: #080A08;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #FFFFFF;
+  color: #080A08;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
 }
