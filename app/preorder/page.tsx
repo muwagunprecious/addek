@@ -28,8 +28,41 @@ import {
 } from "@/lib/speakers";
 import SpeakerControlMode from "@/components/SpeakerControlMode";
 
-type AppMode = "hub" | "store" | "control";
+type AppMode = "onboarding" | "hub" | "store" | "control";
 type AppTab = "store" | "customize" | "checkout" | "orders";
+
+const ONBOARDING_SLIDES = [
+  {
+    id: "slide-1",
+    eyebrow: "01 · ADDEK SMART SPEAKER",
+    title: "Intelligence built",
+    highlight: "for your home.",
+    description:
+      "360° spatial sound, smart touch display, and hybrid backup battery designed around everyday realities.",
+    image: "/images/speaker-obsidian-lime.jpg",
+    showLanguages: false,
+  },
+  {
+    id: "slide-2",
+    eyebrow: "02 · MULTILINGUAL VOICE AI",
+    title: "Speaks Yorùbá,",
+    highlight: "Igbo & Hausa.",
+    description:
+      "Communicate naturally in the languages you love. ADDEK understands tone, pronunciation, and cultural context.",
+    image: "/images/speaker-savannah-gold.jpg",
+    showLanguages: true,
+  },
+  {
+    id: "slide-3",
+    eyebrow: "03 · INTELLIGENT CONTROL",
+    title: "Full control right",
+    highlight: "from your phone.",
+    description:
+      "Monitor battery health, Wi-Fi & Bluetooth connections, sound EQ profiles, and smart daily voice routines.",
+    image: "/images/speaker-midnight-cyan.jpg",
+    showLanguages: false,
+  },
+];
 
 interface SavedOrder {
   orderRef: string;
@@ -155,7 +188,8 @@ const VOICE_SAMPLES = [
 const STORAGE_KEY = "addek_preorders_v1";
 
 export default function PreOrderMobileApp() {
-  const [appMode, setAppMode] = useState<AppMode>("hub");
+  const [appMode, setAppMode] = useState<AppMode>("onboarding");
+  const [slideIdx, setSlideIdx] = useState(0);
   const [activeTab, setActiveTab] = useState<AppTab>("store");
   const [bannerIndex, setBannerIndex] = useState(0);
   const [filterSize, setFilterSize] = useState<string>("all");
@@ -285,6 +319,164 @@ export default function PreOrderMobileApp() {
       : CATALOG_PRODUCTS.filter((p) => p.sizeId === filterSize);
 
   const currentBanner = BANNERS[bannerIndex];
+
+  // MODE 0: INTERACTIVE ONBOARDING FLOW
+  if (appMode === "onboarding") {
+    const slide = ONBOARDING_SLIDES[slideIdx];
+    const isLast = slideIdx === ONBOARDING_SLIDES.length - 1;
+
+    return (
+      <div className="min-h-screen bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:py-6">
+        <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#0A0D08] px-6 py-8 sm:min-h-[844px] sm:max-w-[430px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
+          {/* Subtle Ambient Radial Glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(184,255,0,0.12)_0%,transparent_65%)]"
+          />
+
+          {/* Top Bar: Logo + Skip */}
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="inline-flex items-center gap-2">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="text-white"
+              >
+                <path
+                  d="M4.5 14L12 6.5L19.5 14"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M6.5 19L12 13.5L17.5 19"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="font-display text-[19px] font-bold tracking-[-0.03em]">
+                addek
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setAppMode("hub")}
+              className="rounded-full border border-[#24301E] px-3.5 py-1.5 text-[11px] font-semibold text-[#C8D0C4] transition-colors hover:border-[#B8FF00] hover:text-[#B8FF00]"
+            >
+              Skip
+            </button>
+          </div>
+
+          {/* Animated Slide Content */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={slide.id}
+              initial={{ opacity: 0, x: 32 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -32 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 my-auto flex flex-col items-center py-6 text-center"
+            >
+              {/* Speaker Image Frame */}
+              <div className="h-[250px] w-[250px] overflow-hidden rounded-[26px] border border-[#25321F] bg-[#10160D] shadow-[0_26px_70px_rgba(0,0,0,0.8)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <p className="mt-8 text-[10px] font-bold uppercase tracking-[0.2em] text-[#B8FF00]">
+                {slide.eyebrow}
+              </p>
+
+              <h1 className="mt-2.5 font-display text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+                <span className="block">{slide.title}</span>
+                <span className="block text-[#B8FF00]">{slide.highlight}</span>
+              </h1>
+
+              <p className="mt-3.5 max-w-[320px] text-[14px] leading-[1.65] text-[#9AA396]">
+                {slide.description}
+              </p>
+
+              {/* Interactive Language Pills on Slide 2 */}
+              {slide.showLanguages && (
+                <div className="mt-5 flex items-center justify-center gap-2">
+                  {VOICE_SAMPLES.map((sample, idx) => (
+                    <button
+                      key={sample.name}
+                      type="button"
+                      onClick={() => playVoiceSample(idx)}
+                      className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                        activeVoiceIdx === idx
+                          ? "bg-[#B8FF00] text-[#0A0D08]"
+                          : "border border-[#283521] bg-[#10160D] text-[#D5DBD2] hover:border-[#B8FF00]"
+                      }`}
+                    >
+                      <Volume2 className="h-3 w-3" />
+                      {sample.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Bottom Progress Dots + Next / Get Started Button */}
+          <div className="relative z-10 space-y-5">
+            <div className="flex items-center justify-center gap-2">
+              {ONBOARDING_SLIDES.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSlideIdx(idx)}
+                  aria-label={`Slide ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === slideIdx
+                      ? "w-8 bg-[#B8FF00]"
+                      : "w-2 bg-[#263220]"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-3">
+              {slideIdx > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSlideIdx((i) => i - 1)}
+                  className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border border-[#263220] text-white transition-colors hover:border-[#B8FF00]"
+                  aria-label="Previous slide"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (isLast) setAppMode("hub");
+                  else setSlideIdx((i) => i + 1);
+                }}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#B8FF00] py-4 text-[14px] font-bold text-[#0A0D08] transition-transform active:scale-[0.99]"
+              >
+                <span>{isLast ? "Get Started" : "Next"}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // MODE 1: APP HUB (DARK ADDEK WEBSITE THEME GATEWAY)
   if (appMode === "hub") {
