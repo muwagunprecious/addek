@@ -1,0 +1,16 @@
+{
+  "name": "ADDEK Pre-Order",
+  "short_name": "ADDEK",
+  "description": "Pre-order the ADDEK hybrid multilingual smart speaker.",
+  "start_url": "/preorder",
+  "display": "standalone",
+  "background_color": "#0A0D08",
+  "theme_color": "#0A0D08",
+  "icons": [
+    {
+      "src": "/images/speaker-obsidian-lime.jpg",
+      "sizes": "373x371",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -83,13 +83,19 @@ export default function ProductSection() {
               everyday lives.
             </p>
 
-            <div className="mt-9">
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a
+                href="/preorder"
+                className="inline-flex items-center justify-center rounded-full bg-[#B8FF00] px-7 py-3.5 text-[14px] font-semibold text-[#0A0D08] transition-all duration-150 hover:bg-[#c8ff33] active:scale-[0.99]"
+              >
+                Pre-order smart speaker
+              </a>
               <button
                 type="button"
                 onClick={() => setShowExplorer((prev) => !prev)}
-                className="inline-flex items-center justify-center rounded-full bg-[#B8FF00] px-7 py-3.5 text-[14px] font-semibold text-[#0A0D08] transition-all duration-150 hover:bg-[#c8ff33] active:scale-[0.99]"
+                className="inline-flex items-center justify-center rounded-full border border-white/30 px-6 py-3.5 text-[14px] font-medium text-white transition-all duration-150 hover:border-[#B8FF00] hover:text-[#B8FF00]"
               >
-                {showExplorer ? "Hide voice preview" : "Explore the smart speaker"}
+                {showExplorer ? "Hide voice preview" : "Hear voice preview"}
               </button>
             </div>
 

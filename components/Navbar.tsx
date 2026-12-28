@@ -93,11 +93,17 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right: Pill outlined Get in touch CTA + Mobile toggle */}
+        {/* Right: Pre-Order & Get in touch CTAs + Mobile toggle */}
         <div className="flex items-center gap-3">
           <a
+            href="/preorder"
+            className="hidden rounded-full bg-[#B8FF00] px-5 py-2.5 text-[13px] font-semibold text-[#0A0D08] transition-all duration-150 hover:bg-[#c8ff33] md:inline-flex"
+          >
+            Pre-Order App
+          </a>
+          <a
             href="#contact"
-            className="hidden rounded-full border border-white/35 px-6 py-2.5 text-[13px] font-medium text-white transition-all duration-150 hover:border-[#B8FF00] hover:text-[#B8FF00] md:inline-flex"
+            className="hidden rounded-full border border-white/35 px-5 py-2.5 text-[13px] font-medium text-white transition-all duration-150 hover:border-[#B8FF00] hover:text-[#B8FF00] md:inline-flex"
           >
             Get in touch
           </a>
