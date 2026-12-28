@@ -474,10 +474,6 @@ export default function PreOrderMobileApp() {
                   </span>
                 </h1>
 
-                <p className="mt-3 text-[14px] leading-[1.6] text-white/75">
-                  {slide.description}
-                </p>
-
                 {/* Interactive Language Voice Pills on Slide 2 */}
                 {slide.showLanguages && (
                   <div className="mt-4 flex flex-wrap items-center gap-2">
