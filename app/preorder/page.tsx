@@ -26,7 +26,9 @@ import {
   SPEAKER_SIZES,
   formatNaira,
 } from "@/lib/speakers";
+import SpeakerControlMode from "@/components/SpeakerControlMode";
 
+type AppMode = "hub" | "store" | "control";
 type AppTab = "store" | "customize" | "checkout" | "orders";
 
 interface SavedOrder {
@@ -153,6 +155,7 @@ const VOICE_SAMPLES = [
 const STORAGE_KEY = "addek_preorders_v1";
 
 export default function PreOrderMobileApp() {
+  const [appMode, setAppMode] = useState<AppMode>("hub");
   const [activeTab, setActiveTab] = useState<AppTab>("store");
   const [bannerIndex, setBannerIndex] = useState(0);
   const [filterSize, setFilterSize] = useState<string>("all");
@@ -283,6 +286,126 @@ export default function PreOrderMobileApp() {
 
   const currentBanner = BANNERS[bannerIndex];
 
+  // MODE 1: APP HUB (DARK ADDEK WEBSITE THEME GATEWAY)
+  if (appMode === "hub") {
+    return (
+      <div className="min-h-screen bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:py-6">
+        <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#0A0D08] px-6 py-8 sm:min-h-[844px] sm:max-w-[430px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
+          {/* Subtle olive radial glow & concentric arcs */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_35%,rgba(184,255,0,0.12)_0%,transparent_65%)]"
+          />
+
+          {/* Top Bar */}
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="inline-flex items-center gap-2">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="text-white"
+              >
+                <path
+                  d="M4.5 14L12 6.5L19.5 14"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M6.5 19L12 13.5L17.5 19"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="font-display text-[20px] font-bold tracking-[-0.03em]">
+                addek
+              </span>
+            </div>
+
+            <Link
+              href="/"
+              className="rounded-full border border-[#24301E] px-3.5 py-1.5 text-[11px] font-medium text-[#C8D0C4] hover:border-[#B8FF00] hover:text-[#B8FF00]"
+            >
+              Website
+            </Link>
+          </div>
+
+          {/* Center Hero Graphic & Headline */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55 }}
+            className="relative z-10 my-auto py-8"
+          >
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B8FF00]">
+              INDIGENOUS. SMART. EFFICIENT.
+            </p>
+            <h1 className="mt-3 font-display text-[40px] font-bold leading-[1.02] tracking-[-0.035em] text-white">
+              <span className="block">Technology.</span>
+              <span className="block">In our</span>
+              <span className="block text-[#B8FF00]">own voice.</span>
+            </h1>
+
+            <div className="mx-auto mt-8 h-[210px] w-[210px] overflow-hidden rounded-[22px] border border-[#24301E] bg-[#10160D] shadow-[0_24px_60px_rgba(0,0,0,0.75)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/speaker-obsidian-lime.jpg"
+                alt="ADDEK Smart Speaker"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </motion.div>
+
+          {/* Bottom 2 Clear Action Buttons (No Conflict) */}
+          <div className="relative z-10 space-y-3">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("store");
+                setAppMode("store");
+              }}
+              className="flex w-full items-center justify-between rounded-full bg-[#B8FF00] px-6 py-4 text-[14px] font-bold text-[#0A0D08] transition-transform active:scale-[0.99]"
+            >
+              <span>Pre-Order a Speaker</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAppMode("control")}
+              className="flex w-full items-center justify-between rounded-full border border-white/30 bg-[#10160D] px-6 py-4 text-[14px] font-semibold text-white transition-colors hover:border-[#B8FF00] hover:text-[#B8FF00]"
+            >
+              <span>Control My Speaker</span>
+              <Sliders className="h-4 w-4 text-[#B8FF00]" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // MODE 2: DARK INTELLIGENT SPEAKER COMPANION CONTROL APP
+  if (appMode === "control") {
+    return (
+      <div className="min-h-screen bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:py-6">
+        <SpeakerControlMode
+          onBackToHub={() => setAppMode("hub")}
+          onSwitchToStore={() => {
+            setActiveTab("store");
+            setAppMode("store");
+          }}
+        />
+      </div>
+    );
+  }
+
+  // MODE 3: WHITE E-COMMERCE PRE-ORDER STOREFRONT
   return (
     <div className="min-h-screen bg-[#EEF1EA] text-[#080A08] sm:flex sm:items-center sm:justify-center sm:py-6">
       {/* White E-Commerce Mobile App Shell */}
@@ -290,13 +413,14 @@ export default function PreOrderMobileApp() {
         {/* Sticky White App Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#EAECE6] bg-white/95 px-4 backdrop-blur-md">
           {activeTab === "store" ? (
-            <Link
-              href="/"
+            <button
+              type="button"
+              onClick={() => setAppMode("hub")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6EAE0] text-[#080A08] transition-colors hover:bg-[#F4F6F1]"
-              aria-label="Back to ADDEK website"
+              aria-label="Back to ADDEK App Hub"
             >
               <ArrowLeft className="h-4 w-4" />
-            </Link>
+            </button>
           ) : (
             <button
               type="button"
