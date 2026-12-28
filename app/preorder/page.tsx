@@ -5,7 +5,9 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
+  ChevronRight,
   Cpu,
   MapPin,
   Minus,
@@ -14,6 +16,7 @@ import {
   ShoppingBag,
   Sliders,
   Sparkles,
+  Store,
   Volume2,
   AlertCircle,
 } from "lucide-react";
@@ -24,7 +27,7 @@ import {
   formatNaira,
 } from "@/lib/speakers";
 
-type AppTab = "shop" | "specs" | "checkout" | "orders";
+type AppTab = "store" | "customize" | "checkout" | "orders";
 
 interface SavedOrder {
   orderRef: string;
@@ -42,6 +45,92 @@ interface SavedOrder {
   createdAt: string;
   status: string;
 }
+
+const BANNERS = [
+  {
+    id: "banner-pro",
+    badge: "FLAGSHIP EDITION",
+    title: "ADDEK Studio Pro",
+    subtitle: "60W spatial sound. Speaks Yorùbá, Igbo & Hausa.",
+    price: "₦210,000",
+    image: "/images/speaker-obsidian-lime.jpg",
+    sizeId: "studio-pro",
+    colorId: "obsidian-lime",
+    bgClass: "bg-[#0A0D08] text-white",
+    accentText: "text-[#B8FF00]",
+  },
+  {
+    id: "banner-core",
+    badge: "MOST POPULAR",
+    title: "ADDEK Core",
+    subtitle: "Smart touch display. Built for every living room.",
+    price: "₦135,000",
+    image: "/images/speaker-savannah-gold.jpg",
+    sizeId: "core",
+    colorId: "savannah-gold",
+    bgClass: "bg-[#171410] text-white",
+    accentText: "text-[#F59E0B]",
+  },
+  {
+    id: "banner-mini",
+    badge: "COMPACT SERIES",
+    title: "ADDEK Mini",
+    subtitle: "Sleek bedside intelligence with 8-hour backup battery.",
+    price: "₦85,000",
+    image: "/images/speaker-titanium-silver.jpg",
+    sizeId: "mini",
+    colorId: "titanium-silver",
+    bgClass: "bg-[#121614] text-white",
+    accentText: "text-[#B8FF00]",
+  },
+];
+
+const CATALOG_PRODUCTS = [
+  {
+    id: "cat-core-lime",
+    sizeId: "core",
+    colorId: "obsidian-lime",
+    tag: "Bestseller",
+    name: "ADDEK Core",
+    variant: "Obsidian Lime",
+    spec: "30W · 6-Mic · Touch Display",
+    priceNgn: 135000,
+    image: "/images/speaker-obsidian-lime.jpg",
+  },
+  {
+    id: "cat-pro-cyan",
+    sizeId: "studio-pro",
+    colorId: "midnight-cyan",
+    tag: "Flagship",
+    name: "ADDEK Studio Pro",
+    variant: "Midnight Cyan",
+    spec: "60W · 8-Mic · Dual Woofer",
+    priceNgn: 210000,
+    image: "/images/speaker-midnight-cyan.jpg",
+  },
+  {
+    id: "cat-mini-silver",
+    sizeId: "mini",
+    colorId: "titanium-silver",
+    tag: "Compact",
+    name: "ADDEK Mini",
+    variant: "Titanium Silver",
+    spec: "15W · 4-Mic · 8hr Battery",
+    priceNgn: 85000,
+    image: "/images/speaker-titanium-silver.jpg",
+  },
+  {
+    id: "cat-core-gold",
+    sizeId: "core",
+    colorId: "savannah-gold",
+    tag: "Limited",
+    name: "ADDEK Core",
+    variant: "Savannah Gold",
+    spec: "30W · 6-Mic · Touch Display",
+    priceNgn: 135000,
+    image: "/images/speaker-savannah-gold.jpg",
+  },
+];
 
 const VOICE_SAMPLES = [
   {
@@ -64,9 +153,13 @@ const VOICE_SAMPLES = [
 const STORAGE_KEY = "addek_preorders_v1";
 
 export default function PreOrderMobileApp() {
-  const [activeTab, setActiveTab] = useState<AppTab>("shop");
+  const [activeTab, setActiveTab] = useState<AppTab>("store");
+  const [bannerIndex, setBannerIndex] = useState(0);
+  const [filterSize, setFilterSize] = useState<string>("all");
+
   const [selectedColorId, setSelectedColorId] = useState(SPEAKER_COLORS[0].id);
-  const [selectedSizeId, setSelectedSizeId] = useState(SPEAKER_SIZES[1].id); // ADDEK Core default
+  const [selectedSizeId, setSelectedSizeId] = useState(SPEAKER_SIZES[1].id);
+  const [showSpecsDrawer, setShowSpecsDrawer] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [activeVoiceIdx, setActiveVoiceIdx] = useState(0);
 
@@ -89,12 +182,19 @@ export default function PreOrderMobileApp() {
     SPEAKER_SIZES.find((s) => s.id === selectedSizeId) ?? SPEAKER_SIZES[1];
   const totalPrice = selectedSize.priceNgn * quantity;
 
+  // Auto-glide hero banners every 4.2 seconds when on store tab
+  useEffect(() => {
+    if (activeTab !== "store") return;
+    const timer = setInterval(() => {
+      setBannerIndex((prev) => (prev + 1) % BANNERS.length);
+    }, 4200);
+    return () => clearInterval(timer);
+  }, [activeTab]);
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        setSavedOrders(JSON.parse(raw) as SavedOrder[]);
-      }
+      if (raw) setSavedOrders(JSON.parse(raw) as SavedOrder[]);
     } catch {
       // ignore storage errors
     }
@@ -107,6 +207,13 @@ export default function PreOrderMobileApp() {
     } catch {
       // ignore storage errors
     }
+  };
+
+  const openSpeakerConfigurator = (sizeId: string, colorId: string) => {
+    setSelectedSizeId(sizeId);
+    setSelectedColorId(colorId);
+    setShowSpecsDrawer(false);
+    setActiveTab("customize");
   };
 
   const playVoiceSample = (idx: number) => {
@@ -169,19 +276,37 @@ export default function PreOrderMobileApp() {
     }
   };
 
+  const filteredCatalog =
+    filterSize === "all"
+      ? CATALOG_PRODUCTS
+      : CATALOG_PRODUCTS.filter((p) => p.sizeId === filterSize);
+
+  const currentBanner = BANNERS[bannerIndex];
+
   return (
-    <div className="min-h-screen bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:py-6">
-      {/* Mobile App Viewport Shell */}
-      <div className="relative flex min-h-screen w-full flex-col bg-[#0A0D08] sm:min-h-[844px] sm:max-w-[430px] sm:overflow-hidden sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
-        {/* Top Mobile App Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#1A2117] bg-[#0A0D08]/95 px-4 backdrop-blur-md">
-          <Link
-            href="/"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#222B1E] text-[#D5DBD2] transition-colors hover:border-[#B8FF00] hover:text-[#B8FF00]"
-            aria-label="Back to ADDEK website"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
+    <div className="min-h-screen bg-[#EEF1EA] text-[#080A08] sm:flex sm:items-center sm:justify-center sm:py-6">
+      {/* White E-Commerce Mobile App Shell */}
+      <div className="relative flex min-h-screen w-full flex-col bg-white sm:min-h-[844px] sm:max-w-[430px] sm:overflow-hidden sm:rounded-[34px] sm:border sm:border-[#DCE1D6] sm:shadow-[0_32px_90px_rgba(8,10,8,0.14)]">
+        {/* Sticky White App Header */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#EAECE6] bg-white/95 px-4 backdrop-blur-md">
+          {activeTab === "store" ? (
+            <Link
+              href="/"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6EAE0] text-[#080A08] transition-colors hover:bg-[#F4F6F1]"
+              aria-label="Back to ADDEK website"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setActiveTab("store")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6EAE0] text-[#080A08] transition-colors hover:bg-[#F4F6F1]"
+              aria-label="Back to store"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+          )}
 
           <div className="inline-flex items-center gap-2">
             <svg
@@ -190,7 +315,7 @@ export default function PreOrderMobileApp() {
               viewBox="0 0 24 24"
               fill="none"
               aria-hidden="true"
-              className="text-[#B8FF00]"
+              className="text-[#080A08]"
             >
               <path
                 d="M4.5 14L12 6.5L19.5 14"
@@ -207,60 +332,229 @@ export default function PreOrderMobileApp() {
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="font-display text-[17px] font-bold tracking-[-0.03em]">
+            <span className="font-display text-[18px] font-bold tracking-[-0.03em] text-[#080A08]">
               addek
             </span>
-            <span className="rounded-full bg-[#192313] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#B8FF00]">
-              PRE-ORDER
+            <span className="rounded-full bg-[#B8FF00] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#080A08]">
+              STORE
             </span>
           </div>
 
           <button
             type="button"
             onClick={() => setActiveTab("orders")}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#222B1E] text-[#D5DBD2] hover:border-[#B8FF00]"
-            aria-label="View orders"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6EAE0] text-[#080A08] hover:bg-[#F4F6F1]"
+            aria-label="View pre-orders"
           >
-            <Package className="h-4 w-4" />
+            <ShoppingBag className="h-4 w-4" />
             {savedOrders.length > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B8FF00] px-1 text-[10px] font-bold text-[#0A0D08]">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#080A08] px-1 text-[10px] font-bold text-[#B8FF00]">
                 {savedOrders.length}
               </span>
             )}
           </button>
         </header>
 
-        {/* Scrollable Mobile Content Area */}
-        <main className="flex-1 overflow-y-auto px-4 pb-28 pt-5">
+        {/* Scrollable App Content */}
+        <main className="flex-1 overflow-y-auto bg-white px-4 pb-28 pt-4">
           <AnimatePresence mode="wait">
-            {/* TAB 1: SHOP / CONFIGURE */}
-            {activeTab === "shop" && (
+            {/* TAB 1: E-COMMERCE STOREFRONT WITH GLIDING BANNERS */}
+            {activeTab === "store" && (
               <motion.div
-                key="shop"
+                key="store"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25 }}
+              >
+                {/* Gliding Hero Banner Carousel */}
+                <div className="relative overflow-hidden rounded-[22px] shadow-[0_14px_34px_rgba(8,10,8,0.12)]">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentBanner.id}
+                      initial={{ opacity: 0, x: 40 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -40 }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      className={`relative flex min-h-[210px] items-center justify-between gap-3 overflow-hidden p-5 ${currentBanner.bgClass}`}
+                    >
+                      <div className="z-10 flex max-w-[58%] flex-col justify-between">
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-[0.14em] ${currentBanner.accentText}`}
+                        >
+                          {currentBanner.badge}
+                        </span>
+                        <h1 className="mt-1.5 font-display text-[22px] font-bold leading-tight text-white">
+                          {currentBanner.title}
+                        </h1>
+                        <p className="mt-1.5 text-[12px] leading-[1.45] text-white/75">
+                          {currentBanner.subtitle}
+                        </p>
+                        <div className="mt-4 flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openSpeakerConfigurator(
+                                currentBanner.sizeId,
+                                currentBanner.colorId
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-full bg-[#B8FF00] px-4 py-2 text-[11px] font-bold text-[#080A08] transition-transform active:scale-95"
+                          >
+                            Pre-Order
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="font-display text-[13px] font-semibold text-white">
+                            {currentBanner.price}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 h-[155px] w-[140px] shrink-0 overflow-hidden rounded-[16px] border border-white/15 shadow-lg">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={currentBanner.image}
+                          alt={currentBanner.title}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Gliding Banner Dots */}
+                  <div className="absolute bottom-2.5 left-5 z-20 flex items-center gap-1.5">
+                    {BANNERS.map((b, i) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setBannerIndex(i)}
+                        aria-label={`Show banner ${i + 1}`}
+                        className={`h-1.5 rounded-full transition-all ${
+                          i === bannerIndex
+                            ? "w-6 bg-[#B8FF00]"
+                            : "w-1.5 bg-white/35"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Category Filter Pills */}
+                <div className="mt-6 flex items-center justify-between">
+                  <h2 className="font-display text-[18px] font-bold text-[#080A08]">
+                    Smart Speakers
+                  </h2>
+                  <span className="text-[11px] font-medium text-[#6C7367]">
+                    {filteredCatalog.length} models
+                  </span>
+                </div>
+
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {[
+                    { id: "all", label: "All" },
+                    { id: "mini", label: "Mini" },
+                    { id: "core", label: "Core" },
+                    { id: "studio-pro", label: "Studio Pro" },
+                  ].map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setFilterSize(cat.id)}
+                      className={`shrink-0 rounded-full px-4 py-1.5 text-[12px] font-semibold transition-colors ${
+                        filterSize === cat.id
+                          ? "bg-[#080A08] text-[#B8FF00]"
+                          : "border border-[#E4E8DF] bg-[#F6F8F3] text-[#4C5347] hover:border-[#080A08]"
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* E-Commerce Speaker Grid */}
+                <div className="mt-4 grid grid-cols-2 gap-3.5">
+                  {filteredCatalog.map((product) => (
+                    <div
+                      key={product.id}
+                      className="flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#E8ECE3] bg-[#F7F9F4] p-2.5 transition-shadow hover:shadow-md"
+                    >
+                      <div>
+                        <div className="relative overflow-hidden rounded-[14px] bg-[#0A0D08]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={product.image}
+                            alt={`${product.name} ${product.variant}`}
+                            className="aspect-square w-full object-cover transition-transform duration-300 hover:scale-105"
+                          />
+                          <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-[#080A08]">
+                            {product.tag}
+                          </span>
+                        </div>
+
+                        <div className="mt-2.5 px-0.5">
+                          <h3 className="font-display text-[14px] font-bold text-[#080A08]">
+                            {product.name}
+                          </h3>
+                          <p className="text-[11px] font-medium text-[#61685C]">
+                            {product.variant}
+                          </p>
+                          <p className="mt-1 text-[10px] text-[#7D8578]">
+                            {product.spec}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between border-t border-[#E6EAE0] pt-2.5">
+                        <span className="font-display text-[13px] font-bold text-[#080A08]">
+                          {formatNaira(product.priceNgn)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openSpeakerConfigurator(
+                              product.sizeId,
+                              product.colorId
+                            )
+                          }
+                          className="rounded-full bg-[#080A08] px-3 py-1.5 text-[10px] font-bold text-[#B8FF00] transition-transform active:scale-95"
+                        >
+                          Pre-Order
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {/* TAB 2: CUSTOMIZE (COLORS, SIZES, SPECS & VOICE TEST) */}
+            {activeTab === "customize" && (
+              <motion.div
+                key="customize"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25 }}
               >
-                {/* Hero Product Visual Card */}
-                <div className="relative overflow-hidden rounded-[22px] border border-[#1F291A] bg-[#0F150C] p-5">
+                {/* Product Showcase Card */}
+                <div className="relative overflow-hidden rounded-[22px] border border-[#E6EAE0] bg-[#F5F7F2] p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B8FF00]">
+                    <span className="rounded-full bg-[#080A08] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#B8FF00]">
                       {selectedSize.name}
                     </span>
-                    <span className="text-[11px] font-medium text-[#9AA396]">
+                    <span className="text-[11px] font-semibold text-[#555B50]">
                       {selectedSize.dimensions}
                     </span>
                   </div>
 
-                  {/* Speaker Visual with Live Size Scale & Color Swap */}
-                  <div className="relative my-4 flex h-[240px] items-center justify-center">
+                  {/* Live Color & Size Scaled Speaker */}
+                  <div className="relative my-4 flex h-[230px] items-center justify-center">
                     <motion.div
                       key={`${selectedColor.id}-${selectedSize.id}`}
                       initial={{ opacity: 0.4, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.35 }}
-                      className={`h-[225px] w-[225px] overflow-hidden rounded-[18px] border border-[#263220] shadow-[0_20px_50px_rgba(0,0,0,0.7)] transition-transform duration-300 ${selectedSize.scaleClass}`}
+                      transition={{ duration: 0.3 }}
+                      className={`h-[215px] w-[215px] overflow-hidden rounded-[18px] border border-[#DCE1D6] bg-[#0A0D08] shadow-[0_18px_40px_rgba(8,10,8,0.18)] transition-transform duration-300 ${selectedSize.scaleClass}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -271,7 +565,7 @@ export default function PreOrderMobileApp() {
                     </motion.div>
                   </div>
 
-                  {/* Quick Voice Test Pill Row */}
+                  {/* Voice Test Row */}
                   <div className="flex items-center justify-center gap-1.5">
                     {VOICE_SAMPLES.map((sample, idx) => (
                       <button
@@ -280,8 +574,8 @@ export default function PreOrderMobileApp() {
                         onClick={() => playVoiceSample(idx)}
                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                           activeVoiceIdx === idx
-                            ? "bg-[#B8FF00] text-[#0A0D08]"
-                            : "border border-[#24301E] bg-[#0A0E08] text-[#C8D0C4] hover:border-[#B8FF00]"
+                            ? "bg-[#080A08] text-[#B8FF00]"
+                            : "border border-[#DCE1D6] bg-white text-[#353A32] hover:border-[#080A08]"
                         }`}
                       >
                         <Volume2 className="h-3 w-3" />
@@ -294,10 +588,10 @@ export default function PreOrderMobileApp() {
                 {/* Color Selector */}
                 <div className="mt-6">
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9AA396]">
-                      Finish &amp; Color
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#61685C]">
+                      Select Color
                     </p>
-                    <p className="text-[12px] font-semibold text-white">
+                    <p className="text-[12px] font-bold text-[#080A08]">
                       {selectedColor.name}
                     </p>
                   </div>
@@ -312,32 +606,31 @@ export default function PreOrderMobileApp() {
                           onClick={() => setSelectedColorId(color.id)}
                           className={`flex flex-col items-center gap-2 rounded-[14px] border p-2.5 transition-all ${
                             isSelected
-                              ? "border-[#B8FF00] bg-[#141D0F]"
-                              : "border-[#1E271A] bg-[#0D120A] hover:border-[#34422C]"
+                              ? "border-[#080A08] bg-[#F4F7EE] ring-1 ring-[#080A08]"
+                              : "border-[#E6EAE0] bg-white hover:border-[#A5AA9D]"
                           }`}
                         >
                           <span
-                            className="h-6 w-6 rounded-full border border-white/20 shadow-inner"
+                            className="h-6 w-6 rounded-full border border-black/15 shadow-inner"
                             style={{ backgroundColor: color.swatch }}
                           />
-                          <span className="truncate text-[10px] font-medium text-[#D5DBD2]">
+                          <span className="truncate text-[10px] font-semibold text-[#080A08]">
                             {color.name.split(" ")[0]}
                           </span>
                         </button>
                       );
                     })}
                   </div>
-                  <p className="mt-2 text-[11px] text-[#8A9484]">
+                  <p className="mt-2 text-[11px] text-[#6C7367]">
                     {selectedColor.finish}
                   </p>
                 </div>
 
                 {/* Size Selector */}
                 <div className="mt-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9AA396]">
-                    Choose Size
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#61685C]">
+                    Select Size
                   </p>
-
                   <div className="mt-3 space-y-2.5">
                     {SPEAKER_SIZES.map((size) => {
                       const isSelected = size.id === selectedSize.id;
@@ -348,23 +641,23 @@ export default function PreOrderMobileApp() {
                           onClick={() => setSelectedSizeId(size.id)}
                           className={`flex w-full items-center justify-between rounded-[14px] border px-4 py-3.5 text-left transition-all ${
                             isSelected
-                              ? "border-[#B8FF00] bg-[#141D0F]"
-                              : "border-[#1E271A] bg-[#0D120A] hover:border-[#34422C]"
+                              ? "border-[#080A08] bg-[#F4F7EE] ring-1 ring-[#080A08]"
+                              : "border-[#E6EAE0] bg-white hover:border-[#A5AA9D]"
                           }`}
                         >
                           <div>
-                            <p className="font-display text-[15px] font-semibold text-white">
+                            <p className="font-display text-[15px] font-bold text-[#080A08]">
                               {size.name}
                             </p>
-                            <p className="mt-0.5 text-[12px] text-[#9AA396]">
+                            <p className="mt-0.5 text-[12px] text-[#61685C]">
                               {size.subtitle} · {size.dimensions}
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-display text-[15px] font-bold text-[#B8FF00]">
+                            <p className="font-display text-[15px] font-bold text-[#080A08]">
                               {formatNaira(size.priceNgn)}
                             </p>
-                            <p className="text-[10px] text-[#7D8777]">
+                            <p className="text-[10px] text-[#747A6D]">
                               {size.weight}
                             </p>
                           </div>
@@ -374,124 +667,74 @@ export default function PreOrderMobileApp() {
                   </div>
                 </div>
 
-                {/* Action Row */}
-                <div className="mt-6 flex items-center gap-3">
+                {/* Expandable Technical Specifications */}
+                <div className="mt-5">
                   <button
                     type="button"
-                    onClick={() => setActiveTab("specs")}
-                    className="flex-1 rounded-full border border-[#2A3623] py-3.5 text-[13px] font-semibold text-white transition-colors hover:border-[#B8FF00]"
+                    onClick={() => setShowSpecsDrawer((prev) => !prev)}
+                    className="flex w-full items-center justify-between rounded-[14px] border border-[#E6EAE0] bg-[#F7F9F4] px-4 py-3.5 text-left"
                   >
-                    View Specs
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setConfirmedOrder(null);
-                      setActiveTab("checkout");
-                    }}
-                    className="flex-[1.5] rounded-full bg-[#B8FF00] py-3.5 text-[13px] font-bold text-[#0A0D08] transition-colors hover:bg-[#c8ff33]"
-                  >
-                    Pre-Order · {formatNaira(selectedSize.priceNgn)}
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* TAB 2: TECHNICAL SPECS */}
-            {activeTab === "specs" && (
-              <motion.div
-                key="specs"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.25 }}
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8FF00]">
-                  HARDWARE SPECIFICATIONS
-                </p>
-                <h1 className="mt-2 font-display text-[28px] font-bold leading-tight text-white">
-                  {selectedSize.name}
-                </h1>
-                <p className="mt-1 text-[13px] text-[#9AA396]">
-                  {selectedColor.name} · {selectedSize.subtitle}
-                </p>
-
-                {/* Quick Size Switch Pills */}
-                <div className="mt-5 flex gap-2">
-                  {SPEAKER_SIZES.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setSelectedSizeId(s.id)}
-                      className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
-                        s.id === selectedSize.id
-                          ? "bg-[#B8FF00] text-[#0A0D08]"
-                          : "border border-[#232F1D] text-[#C8D0C4]"
+                    <span className="inline-flex items-center gap-2 text-[13px] font-bold text-[#080A08]">
+                      <Cpu className="h-4 w-4 text-[#080A08]" />
+                      Speaker Specifications
+                    </span>
+                    <ChevronRight
+                      className={`h-4 w-4 text-[#555B50] transition-transform ${
+                        showSpecsDrawer ? "rotate-90" : ""
                       }`}
-                    >
-                      {s.name.replace("ADDEK ", "")}
-                    </button>
-                  ))}
-                </div>
+                    />
+                  </button>
 
-                {/* Spec Cards */}
-                <div className="mt-6 space-y-3">
-                  {[
-                    { label: "Acoustic Output", value: selectedSize.specs.audio },
-                    {
-                      label: "Microphone Array",
-                      value: selectedSize.specs.microphones,
-                    },
-                    {
-                      label: "African Languages",
-                      value: selectedSize.specs.languages,
-                    },
-                    {
-                      label: "Display & Controls",
-                      value: selectedSize.specs.display,
-                    },
-                    {
-                      label: "Connectivity",
-                      value: selectedSize.specs.connectivity,
-                    },
-                    {
-                      label: "Power & Battery",
-                      value: selectedSize.specs.power,
-                    },
-                    {
-                      label: "Dimensions & Weight",
-                      value: `${selectedSize.dimensions} · ${selectedSize.weight}`,
-                    },
-                  ].map((spec) => (
-                    <div
-                      key={spec.label}
-                      className="rounded-[14px] border border-[#1E271A] bg-[#0F150C] p-4"
-                    >
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B8FF00]">
-                        {spec.label}
-                      </p>
-                      <p className="mt-1.5 text-[14px] font-medium text-white">
-                        {spec.value}
-                      </p>
+                  {showSpecsDrawer && (
+                    <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-[14px] border border-[#E6EAE0] bg-white p-4 text-[12px]">
+                      {[
+                        { label: "Audio", value: selectedSize.specs.audio },
+                        {
+                          label: "Microphones",
+                          value: selectedSize.specs.microphones,
+                        },
+                        {
+                          label: "Languages",
+                          value: selectedSize.specs.languages,
+                        },
+                        { label: "Display", value: selectedSize.specs.display },
+                        {
+                          label: "Connectivity",
+                          value: selectedSize.specs.connectivity,
+                        },
+                        { label: "Power", value: selectedSize.specs.power },
+                      ].map((spec) => (
+                        <div
+                          key={spec.label}
+                          className="flex justify-between gap-4 border-b border-[#F0F2EC] pb-2 last:border-b-0 last:pb-0"
+                        >
+                          <span className="font-semibold text-[#61685C]">
+                            {spec.label}
+                          </span>
+                          <span className="text-right font-medium text-[#080A08]">
+                            {spec.value}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
 
+                {/* Proceed to Checkout CTA */}
                 <button
                   type="button"
                   onClick={() => {
                     setConfirmedOrder(null);
                     setActiveTab("checkout");
                   }}
-                  className="mt-6 w-full rounded-full bg-[#B8FF00] py-3.5 text-[14px] font-bold text-[#0A0D08]"
+                  className="mt-6 w-full rounded-full bg-[#080A08] py-4 text-[14px] font-bold text-[#B8FF00] shadow-md transition-transform active:scale-[0.99]"
                 >
-                  Pre-Order {selectedSize.name} ·{" "}
-                  {formatNaira(selectedSize.priceNgn)}
+                  Continue to Pre-Order · {formatNaira(selectedSize.priceNgn)}
                 </button>
               </motion.div>
             )}
 
-            {/* TAB 3: PRE-ORDER CHECKOUT */}
+            {/* TAB 3: CHECKOUT (HOUSE ADDRESS & NIGERIAN STATE) */}
             {activeTab === "checkout" && (
               <motion.div
                 key="checkout"
@@ -501,24 +744,24 @@ export default function PreOrderMobileApp() {
                 transition={{ duration: 0.25 }}
               >
                 {confirmedOrder ? (
-                  <div className="rounded-[20px] border border-[#B8FF00]/40 bg-[#10180C] p-6 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#B8FF00]/15 text-[#B8FF00]">
+                  <div className="rounded-[22px] border border-[#DCE1D6] bg-[#F7F9F4] p-6 text-center">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#B8FF00] text-[#080A08]">
                       <CheckCircle2 className="h-8 w-8" />
                     </div>
-                    <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B8FF00]">
-                      PRE-ORDER RESERVED
+                    <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-[#555B50]">
+                      PRE-ORDER CONFIRMED
                     </p>
-                    <h2 className="mt-2 font-display text-[26px] font-bold text-white">
-                      You&apos;re on the list!
+                    <h2 className="mt-1.5 font-display text-[26px] font-bold text-[#080A08]">
+                      Order Reserved!
                     </h2>
-                    <p className="mt-2 text-[13px] text-[#9AA396]">
-                      Reference:{" "}
-                      <span className="font-mono font-semibold text-white">
+                    <p className="mt-1 text-[13px] text-[#555B50]">
+                      Ref:{" "}
+                      <span className="font-mono font-bold text-[#080A08]">
                         {confirmedOrder.orderRef}
                       </span>
                     </p>
 
-                    <div className="mt-6 rounded-[14px] border border-[#222D1D] bg-[#0A0E08] p-4 text-left text-[13px]">
+                    <div className="mt-5 rounded-[14px] border border-[#E4E8DF] bg-white p-4 text-left text-[13px]">
                       <div className="flex items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -527,19 +770,19 @@ export default function PreOrderMobileApp() {
                           className="h-14 w-14 rounded-[10px] object-cover"
                         />
                         <div>
-                          <p className="font-semibold text-white">
+                          <p className="font-bold text-[#080A08]">
                             {confirmedOrder.sizeName} × {confirmedOrder.quantity}
                           </p>
-                          <p className="text-[12px] text-[#9AA396]">
+                          <p className="text-[12px] text-[#61685C]">
                             {confirmedOrder.colorName}
                           </p>
-                          <p className="mt-0.5 font-display font-bold text-[#B8FF00]">
+                          <p className="mt-0.5 font-display font-bold text-[#080A08]">
                             {formatNaira(confirmedOrder.totalNgn)}
                           </p>
                         </div>
                       </div>
-                      <div className="mt-4 border-t border-[#1D2619] pt-3 text-[12px] text-[#9AA396]">
-                        <p className="font-medium text-white">
+                      <div className="mt-4 border-t border-[#EAECE6] pt-3 text-[12px] text-[#555B50]">
+                        <p className="font-bold text-[#080A08]">
                           Delivery Address
                         </p>
                         <p className="mt-1">
@@ -552,64 +795,63 @@ export default function PreOrderMobileApp() {
                       <button
                         type="button"
                         onClick={() => setActiveTab("orders")}
-                        className="flex-1 rounded-full bg-[#B8FF00] py-3 text-[13px] font-bold text-[#0A0D08]"
+                        className="flex-1 rounded-full bg-[#080A08] py-3 text-[13px] font-bold text-[#B8FF00]"
                       >
-                        View My Orders
+                        View Orders
                       </button>
                       <button
                         type="button"
                         onClick={() => {
                           setConfirmedOrder(null);
-                          setActiveTab("shop");
+                          setActiveTab("store");
                         }}
-                        className="flex-1 rounded-full border border-[#2A3623] py-3 text-[13px] font-semibold text-white"
+                        className="flex-1 rounded-full border border-[#DCE1D6] bg-white py-3 text-[13px] font-semibold text-[#080A08]"
                       >
-                        Configure Another
+                        Back to Store
                       </button>
                     </div>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmitPreOrder} noValidate>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8FF00]">
-                      RESERVE YOUR ADDEK
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#61685C]">
+                      CHECKOUT
                     </p>
-                    <h1 className="mt-1.5 font-display text-[26px] font-bold text-white">
-                      Pre-Order Details
+                    <h1 className="mt-1 font-display text-[26px] font-bold text-[#080A08]">
+                      Shipping &amp; Pre-Order
                     </h1>
 
-                    {/* Selected Speaker Summary Bar */}
-                    <div className="mt-5 flex items-center justify-between rounded-[16px] border border-[#222D1D] bg-[#0F150C] p-3.5">
+                    {/* Selected Item Card */}
+                    <div className="mt-4 flex items-center justify-between rounded-[16px] border border-[#E6EAE0] bg-[#F7F9F4] p-3.5">
                       <div className="flex items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={selectedColor.image}
                           alt={selectedSize.name}
-                          className="h-14 w-14 rounded-[10px] border border-[#263220] object-cover"
+                          className="h-14 w-14 rounded-[10px] object-cover"
                         />
                         <div>
-                          <p className="font-display text-[14px] font-semibold text-white">
+                          <p className="font-display text-[14px] font-bold text-[#080A08]">
                             {selectedSize.name}
                           </p>
-                          <p className="text-[12px] text-[#9AA396]">
+                          <p className="text-[12px] text-[#61685C]">
                             {selectedColor.name}
                           </p>
-                          <p className="mt-0.5 font-display text-[14px] font-bold text-[#B8FF00]">
+                          <p className="mt-0.5 font-display text-[14px] font-bold text-[#080A08]">
                             {formatNaira(totalPrice)}
                           </p>
                         </div>
                       </div>
 
-                      {/* Quantity Stepper */}
-                      <div className="flex items-center gap-2 rounded-full border border-[#263220] bg-[#0A0E08] px-2 py-1">
+                      <div className="flex items-center gap-2 rounded-full border border-[#DCE1D6] bg-white px-2 py-1">
                         <button
                           type="button"
                           onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                          className="flex h-6 w-6 items-center justify-center rounded-full text-white hover:bg-[#192313]"
+                          className="flex h-6 w-6 items-center justify-center rounded-full text-[#080A08] hover:bg-[#F2F5EE]"
                           aria-label="Decrease quantity"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="w-5 text-center text-[13px] font-bold">
+                        <span className="w-5 text-center text-[13px] font-bold text-[#080A08]">
                           {quantity}
                         </span>
                         <button
@@ -617,7 +859,7 @@ export default function PreOrderMobileApp() {
                           onClick={() =>
                             setQuantity((q) => Math.min(10, q + 1))
                           }
-                          className="flex h-6 w-6 items-center justify-center rounded-full text-white hover:bg-[#192313]"
+                          className="flex h-6 w-6 items-center justify-center rounded-full text-[#080A08] hover:bg-[#F2F5EE]"
                           aria-label="Increase quantity"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -625,12 +867,11 @@ export default function PreOrderMobileApp() {
                       </div>
                     </div>
 
-                    {/* Customer & Delivery Fields */}
                     <div className="mt-5 space-y-4">
                       <div>
                         <label
                           htmlFor="po-name"
-                          className="block text-[12px] font-medium text-[#D5DBD2]"
+                          className="block text-[12px] font-semibold text-[#080A08]"
                         >
                           Full Name
                         </label>
@@ -641,7 +882,7 @@ export default function PreOrderMobileApp() {
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="e.g. Adebayo Ogunleye"
-                          className="mt-1.5 w-full rounded-[10px] border border-[#222D1D] bg-[#0F150C] px-3.5 py-3 text-[14px] text-white placeholder:text-[#656F60] focus:border-[#B8FF00] focus:outline-none"
+                          className="mt-1.5 w-full rounded-[10px] border border-[#DCE1D6] bg-white px-3.5 py-3 text-[14px] text-[#080A08] placeholder:text-[#9AA195] focus:border-[#080A08] focus:outline-none"
                         />
                       </div>
 
@@ -649,7 +890,7 @@ export default function PreOrderMobileApp() {
                         <div>
                           <label
                             htmlFor="po-phone"
-                            className="block text-[12px] font-medium text-[#D5DBD2]"
+                            className="block text-[12px] font-semibold text-[#080A08]"
                           >
                             Phone Number
                           </label>
@@ -660,14 +901,14 @@ export default function PreOrderMobileApp() {
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
                             placeholder="0801 234 5678"
-                            className="mt-1.5 w-full rounded-[10px] border border-[#222D1D] bg-[#0F150C] px-3.5 py-3 text-[14px] text-white placeholder:text-[#656F60] focus:border-[#B8FF00] focus:outline-none"
+                            className="mt-1.5 w-full rounded-[10px] border border-[#DCE1D6] bg-white px-3.5 py-3 text-[14px] text-[#080A08] placeholder:text-[#9AA195] focus:border-[#080A08] focus:outline-none"
                           />
                         </div>
 
                         <div>
                           <label
                             htmlFor="po-email"
-                            className="block text-[12px] font-medium text-[#D5DBD2]"
+                            className="block text-[12px] font-semibold text-[#080A08]"
                           >
                             Email Address
                           </label>
@@ -678,7 +919,7 @@ export default function PreOrderMobileApp() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="you@example.com"
-                            className="mt-1.5 w-full rounded-[10px] border border-[#222D1D] bg-[#0F150C] px-3.5 py-3 text-[14px] text-white placeholder:text-[#656F60] focus:border-[#B8FF00] focus:outline-none"
+                            className="mt-1.5 w-full rounded-[10px] border border-[#DCE1D6] bg-white px-3.5 py-3 text-[14px] text-[#080A08] placeholder:text-[#9AA195] focus:border-[#080A08] focus:outline-none"
                           />
                         </div>
                       </div>
@@ -686,9 +927,9 @@ export default function PreOrderMobileApp() {
                       <div>
                         <label
                           htmlFor="po-address"
-                          className="flex items-center gap-1.5 text-[12px] font-medium text-[#D5DBD2]"
+                          className="flex items-center gap-1.5 text-[12px] font-semibold text-[#080A08]"
                         >
-                          <MapPin className="h-3.5 w-3.5 text-[#B8FF00]" />
+                          <MapPin className="h-3.5 w-3.5 text-[#080A08]" />
                           House Address
                         </label>
                         <input
@@ -698,14 +939,14 @@ export default function PreOrderMobileApp() {
                           value={houseAddress}
                           onChange={(e) => setHouseAddress(e.target.value)}
                           placeholder="House number, street name, area / landmark"
-                          className="mt-1.5 w-full rounded-[10px] border border-[#222D1D] bg-[#0F150C] px-3.5 py-3 text-[14px] text-white placeholder:text-[#656F60] focus:border-[#B8FF00] focus:outline-none"
+                          className="mt-1.5 w-full rounded-[10px] border border-[#DCE1D6] bg-white px-3.5 py-3 text-[14px] text-[#080A08] placeholder:text-[#9AA195] focus:border-[#080A08] focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="po-state"
-                          className="block text-[12px] font-medium text-[#D5DBD2]"
+                          className="block text-[12px] font-semibold text-[#080A08]"
                         >
                           State
                         </label>
@@ -713,7 +954,7 @@ export default function PreOrderMobileApp() {
                           id="po-state"
                           value={state}
                           onChange={(e) => setState(e.target.value)}
-                          className="mt-1.5 w-full rounded-[10px] border border-[#222D1D] bg-[#0F150C] px-3.5 py-3 text-[14px] text-white focus:border-[#B8FF00] focus:outline-none"
+                          className="mt-1.5 w-full rounded-[10px] border border-[#DCE1D6] bg-white px-3.5 py-3 text-[14px] text-[#080A08] focus:border-[#080A08] focus:outline-none"
                         >
                           {NIGERIAN_STATES.map((st) => (
                             <option key={st} value={st}>
@@ -726,7 +967,7 @@ export default function PreOrderMobileApp() {
                       <div>
                         <label
                           htmlFor="po-notes"
-                          className="block text-[12px] font-medium text-[#D5DBD2]"
+                          className="block text-[12px] font-semibold text-[#080A08]"
                         >
                           Delivery Notes (optional)
                         </label>
@@ -736,7 +977,7 @@ export default function PreOrderMobileApp() {
                           value={deliveryNotes}
                           onChange={(e) => setDeliveryNotes(e.target.value)}
                           placeholder="Gate code, preferred delivery time..."
-                          className="mt-1.5 w-full rounded-[10px] border border-[#222D1D] bg-[#0F150C] px-3.5 py-3 text-[14px] text-white placeholder:text-[#656F60] focus:border-[#B8FF00] focus:outline-none"
+                          className="mt-1.5 w-full rounded-[10px] border border-[#DCE1D6] bg-white px-3.5 py-3 text-[14px] text-[#080A08] placeholder:text-[#9AA195] focus:border-[#080A08] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -744,7 +985,7 @@ export default function PreOrderMobileApp() {
                     {errorMsg && (
                       <div
                         role="alert"
-                        className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-red-500/40 bg-red-500/10 p-3.5 text-[13px] text-red-400"
+                        className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-red-200 bg-red-50 p-3.5 text-[13px] text-red-600"
                       >
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{errorMsg}</span>
@@ -754,7 +995,7 @@ export default function PreOrderMobileApp() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="mt-6 w-full rounded-full bg-[#B8FF00] py-4 text-[14px] font-bold text-[#0A0D08] transition-colors hover:bg-[#c8ff33] disabled:opacity-60"
+                      className="mt-6 w-full rounded-full bg-[#080A08] py-4 text-[14px] font-bold text-[#B8FF00] transition-colors hover:bg-[#1C201B] disabled:opacity-60"
                     >
                       {submitting
                         ? "Reserving your ADDEK..."
@@ -765,7 +1006,7 @@ export default function PreOrderMobileApp() {
               </motion.div>
             )}
 
-            {/* TAB 4: MY PRE-ORDERS */}
+            {/* TAB 4: MY ORDERS */}
             {activeTab === "orders" && (
               <motion.div
                 key="orders"
@@ -774,28 +1015,28 @@ export default function PreOrderMobileApp() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25 }}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8FF00]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#61685C]">
                   RESERVATIONS
                 </p>
-                <h1 className="mt-1.5 font-display text-[26px] font-bold text-white">
+                <h1 className="mt-1 font-display text-[26px] font-bold text-[#080A08]">
                   My Pre-Orders
                 </h1>
 
                 {savedOrders.length === 0 ? (
-                  <div className="mt-8 rounded-[18px] border border-[#1E271A] bg-[#0F150C] p-8 text-center">
-                    <Sparkles className="mx-auto h-8 w-8 text-[#B8FF00]" />
-                    <p className="mt-3 font-display text-[17px] font-semibold text-white">
+                  <div className="mt-8 rounded-[18px] border border-[#E6EAE0] bg-[#F7F9F4] p-8 text-center">
+                    <Sparkles className="mx-auto h-8 w-8 text-[#080A08]" />
+                    <p className="mt-3 font-display text-[17px] font-bold text-[#080A08]">
                       No pre-orders yet
                     </p>
-                    <p className="mt-1 text-[13px] text-[#9AA396]">
-                      Pick your ADDEK speaker size and color to reserve yours.
+                    <p className="mt-1 text-[13px] text-[#61685C]">
+                      Browse ADDEK speakers and reserve your favorite finish.
                     </p>
                     <button
                       type="button"
-                      onClick={() => setActiveTab("shop")}
-                      className="mt-5 rounded-full bg-[#B8FF00] px-6 py-2.5 text-[13px] font-bold text-[#0A0D08]"
+                      onClick={() => setActiveTab("store")}
+                      className="mt-5 rounded-full bg-[#080A08] px-6 py-2.5 text-[13px] font-bold text-[#B8FF00]"
                     >
-                      Explore Speakers
+                      Browse Store
                     </button>
                   </div>
                 ) : (
@@ -803,13 +1044,13 @@ export default function PreOrderMobileApp() {
                     {savedOrders.map((order) => (
                       <div
                         key={order.orderRef}
-                        className="rounded-[16px] border border-[#222D1D] bg-[#0F150C] p-4"
+                        className="rounded-[16px] border border-[#E6EAE0] bg-[#F7F9F4] p-4"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-[11px] font-semibold text-[#B8FF00]">
+                          <span className="font-mono text-[11px] font-bold text-[#080A08]">
                             {order.orderRef}
                           </span>
-                          <span className="rounded-full bg-[#B8FF00]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#B8FF00]">
+                          <span className="rounded-full bg-[#B8FF00] px-2.5 py-0.5 text-[10px] font-bold text-[#080A08]">
                             {order.status}
                           </span>
                         </div>
@@ -821,18 +1062,18 @@ export default function PreOrderMobileApp() {
                             className="h-14 w-14 rounded-[10px] object-cover"
                           />
                           <div>
-                            <p className="font-display text-[15px] font-semibold text-white">
+                            <p className="font-display text-[15px] font-bold text-[#080A08]">
                               {order.sizeName} × {order.quantity}
                             </p>
-                            <p className="text-[12px] text-[#9AA396]">
+                            <p className="text-[12px] text-[#61685C]">
                               {order.colorName}
                             </p>
-                            <p className="mt-0.5 font-display text-[14px] font-bold text-[#B8FF00]">
+                            <p className="mt-0.5 font-display text-[14px] font-bold text-[#080A08]">
                               {formatNaira(order.totalNgn)}
                             </p>
                           </div>
                         </div>
-                        <div className="mt-3 border-t border-[#1D2619] pt-2.5 text-[12px] text-[#9AA396]">
+                        <div className="mt-3 border-t border-[#E6EAE0] pt-2.5 text-[12px] text-[#555B50]">
                           <p>
                             {order.houseAddress}, {order.state}
                           </p>
@@ -846,15 +1087,15 @@ export default function PreOrderMobileApp() {
           </AnimatePresence>
         </main>
 
-        {/* Sticky Mobile Bottom Tab Bar */}
+        {/* Sticky White Mobile Bottom Tab Bar */}
         <nav
           aria-label="Mobile App Navigation"
-          className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-[#1A2117] bg-[#0A0D08]/95 px-2 py-2.5 backdrop-blur-md"
+          className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-[#EAECE6] bg-white/95 px-2 py-2.5 backdrop-blur-md"
         >
           {[
-            { id: "shop" as AppTab, label: "Shop", Icon: ShoppingBag },
-            { id: "specs" as AppTab, label: "Specs", Icon: Cpu },
-            { id: "checkout" as AppTab, label: "Pre-Order", Icon: Sliders },
+            { id: "store" as AppTab, label: "Store", Icon: Store },
+            { id: "customize" as AppTab, label: "Customize", Icon: Sliders },
+            { id: "checkout" as AppTab, label: "Checkout", Icon: ShoppingBag },
             { id: "orders" as AppTab, label: "Orders", Icon: Package },
           ].map(({ id, label, Icon }) => {
             const active = activeTab === id;
@@ -865,12 +1106,12 @@ export default function PreOrderMobileApp() {
                 onClick={() => setActiveTab(id)}
                 className={`flex flex-col items-center justify-center gap-1 rounded-[12px] py-1.5 transition-colors ${
                   active
-                    ? "text-[#B8FF00]"
-                    : "text-[#8A9484] hover:text-white"
+                    ? "bg-[#080A08] text-[#B8FF00]"
+                    : "text-[#61685C] hover:text-[#080A08]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
-                <span className="text-[10px] font-semibold">{label}</span>
+                <span className="text-[10px] font-bold">{label}</span>
               </button>
             );
           })}
