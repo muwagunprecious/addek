@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -208,6 +208,7 @@ const STORAGE_KEY = "addek_preorders_v1";
 export default function PreOrderMobileApp() {
   const [appMode, setAppMode] = useState<AppMode>("onboarding");
   const [slideIdx, setSlideIdx] = useState(0);
+  const lastWheelRef = useRef(0);
   const [activeTab, setActiveTab] = useState<AppTab>("store");
   const [bannerIndex, setBannerIndex] = useState(0);
   const [filterSize, setFilterSize] = useState<string>("all");
@@ -344,10 +345,12 @@ export default function PreOrderMobileApp() {
     const isLast = slideIdx === ONBOARDING_SLIDES.length - 1;
 
     const handleWheelAdvance = (e: React.WheelEvent) => {
-      if (Math.abs(e.deltaY) < 28) return;
-      if (e.deltaY > 0) {
-        if (isLast) setAppMode("hub");
-        else setSlideIdx((i) => Math.min(ONBOARDING_SLIDES.length - 1, i + 1));
+      if (Math.abs(e.deltaY) < 50) return;
+      const now = Date.now();
+      if (now - lastWheelRef.current < 750) return;
+      lastWheelRef.current = now;
+      if (e.deltaY > 0 && !isLast) {
+        setSlideIdx((i) => Math.min(ONBOARDING_SLIDES.length - 1, i + 1));
       } else if (e.deltaY < 0 && slideIdx > 0) {
         setSlideIdx((i) => Math.max(0, i - 1));
       }
