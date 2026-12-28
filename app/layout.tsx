@@ -1,37 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "ADDEK — African Multilingual AI Smart Speaker",
+  title: "ADDEK — Technology. In our own voice.",
   description:
-    "Discover ADDEK, a hybrid multilingual smart speaker designed to understand and speak African languages. Building the future of African voice technology.",
+    "Indigenous. Smart. Efficient. ADDEK is building a hybrid multilingual smart speaker shaped around African languages and everyday lives.",
   openGraph: {
-    title: "ADDEK — African Multilingual AI Smart Speaker",
+    title: "ADDEK — Technology. In our own voice.",
     description:
-      "Discover ADDEK, a hybrid multilingual smart speaker designed to understand and speak African languages. Building the future of African voice technology.",
+      "Indigenous. Smart. Efficient. A voice experience closer to home, shaped around our languages and everyday lives.",
     type: "website",
     locale: "en_US",
     siteName: "ADDEK",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "ADDEK — African Multilingual AI Smart Speaker",
-    description:
-      "A voice that knows Africa. Hybrid multilingual smart speaker designed to understand and speak African languages.",
   },
 };
 
@@ -41,11 +21,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} scroll-smooth`}
-    >
-      <body className="min-h-screen bg-white text-[#080A08] antialiased selection:bg-[#C8F000] selection:text-[#080A08]">
+    <html lang="en" className="scroll-smooth">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen bg-[#0A0D08] text-white antialiased selection:bg-[#B8FF00] selection:text-[#0A0D08]">
         {children}
       </body>
     </html>

@@ -1,123 +1,153 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { Volume2 } from "lucide-react";
+
+const SAMPLE_LANGUAGES = [
+  {
+    id: "yoruba",
+    name: "Yorùbá",
+    phrase: "Ẹ káàbọ̀ sí ilé. Báwo ni mo ṣe lè ràn yín lọ́wọ́?",
+    translation: "Welcome home. How can I help you?",
+    langCode: "yo-NG",
+  },
+  {
+    id: "igbo",
+    name: "Igbo",
+    phrase: "Nnọọ n'ụlọ. Kedu ka m ga-esi nyere gị aka?",
+    translation: "Welcome home. How can I assist you?",
+    langCode: "ig-NG",
+  },
+  {
+    id: "hausa",
+    name: "Hausa",
+    phrase: "Barka da zuwa gida. Yaya zan iya taimaka muku?",
+    translation: "Welcome home. How can I help you?",
+    langCode: "ha-NG",
+  },
+];
 
 export default function ProductSection() {
+  const [showExplorer, setShowExplorer] = useState(false);
+  const [activeLang, setActiveLang] = useState(SAMPLE_LANGUAGES[0]);
+
+  const speakLanguage = (lang: (typeof SAMPLE_LANGUAGES)[number]) => {
+    setActiveLang(lang);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(lang.phrase);
+      utterance.lang = lang.langCode;
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
   return (
     <section
-      id="introducing-addek"
-      className="bg-white py-16 md:py-24 lg:py-28"
+      id="products"
+      className="relative overflow-hidden border-t border-[#161D13] bg-[#0D130A] py-20 md:py-28 lg:py-32"
     >
-      <div className="mx-auto max-w-[1440px] px-5 md:px-8 lg:px-16">
-        {/* Full-Width Dark Studio Showcase Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.65 }}
-          className="relative overflow-hidden rounded-[16px] bg-[#080A08] p-8 text-white md:p-12 lg:p-16"
-        >
-          {/* Dramatic Bottom-Up Studio Spotlight */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-[radial-gradient(ellipse_at_bottom,rgba(200,240,0,0.22)_0%,rgba(255,255,255,0.06)_35%,transparent_70%)]"
-          />
+      {/* Subtle diagonal stripe texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(-45deg, #B8FF00 0px, #B8FF00 1px, transparent 1px, transparent 28px)",
+        }}
+      />
 
-          <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Top-Left Category & Headline */}
-            <div className="lg:col-span-6">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#C8F000]">
-                INTRODUCING ADDEK
-              </p>
-              <h2 className="mt-3 font-display text-[36px] font-semibold leading-[1.04] tracking-[-0.03em] text-white md:text-[52px]">
-                Your language. Your voice. Your technology.
-              </h2>
-              <p className="mt-5 max-w-[480px] text-[16px] leading-[1.65] text-[#D5D8CE]">
-                A hybrid multilingual smart speaker engineered to bring
-                African-language understanding into everyday life.
-              </p>
-            </div>
-
-            {/* Right Studio Hardware Visual */}
-            <div className="flex flex-col items-center justify-center lg:col-span-6">
-              <div className="relative overflow-hidden rounded-[16px] border border-[#292D27] bg-[#080A08] shadow-[0_32px_70px_rgba(0,0,0,0.9)]">
-                <img
-                  src="https://images.unsplash.com/photo-1589003077984-894e133dabab?auto=format&fit=crop&w=1000&q=85"
-                  alt="ADDEK Smart Speaker Studio"
-                  loading="lazy"
-                  className="h-[300px] w-full max-w-[420px] object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080A08] via-transparent to-[#C8F000]/15"
-                />
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Two-Column Dark Studio Feature Cards */}
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {/* Card 01 */}
+      <div className="relative z-10 mx-auto max-w-[1380px] px-6 md:px-10 lg:px-16">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Left Column: Headline, Description, Lime Pill CTA */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.55 }}
-            className="relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[16px] bg-[#080A08] p-8 text-white md:p-10"
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.65 }}
+            className="lg:col-span-6"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-[radial-gradient(ellipse_at_bottom,rgba(200,240,0,0.16)_0%,transparent_70%)]"
-            />
-            <div className="relative z-10">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C8F000]">
-                01 — MULTILINGUAL INTERACTION
-              </span>
-              <h3 className="mt-3 font-display text-[26px] font-semibold text-white">
-                Built around African voices
-              </h3>
-              <p className="mt-3 max-w-[420px] text-[15px] leading-[1.65] text-[#A5AA9D]">
-                Focused on pronunciation, intonation, and linguistic nuance
-                across supported African languages.
-              </p>
+            <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D5DBD2]">
+              FROM ADDEK
+            </p>
+
+            <h2 className="font-display text-[48px] font-bold leading-[1.03] tracking-[-0.035em] text-white sm:text-[60px] md:text-[72px]">
+              <span className="block">Meet our</span>
+              <span className="block text-[#B8FF00]">smart</span>
+              <span className="block text-[#B8FF00]">speaker.</span>
+            </h2>
+
+            <p className="mt-7 max-w-[440px] text-[15px] leading-[1.7] text-[#B8C0B4] md:text-[16px]">
+              A voice experience closer to home, shaped around our languages and
+              everyday lives.
+            </p>
+
+            <div className="mt-9">
+              <button
+                type="button"
+                onClick={() => setShowExplorer((prev) => !prev)}
+                className="inline-flex items-center justify-center rounded-full bg-[#B8FF00] px-7 py-3.5 text-[14px] font-semibold text-[#0A0D08] transition-all duration-150 hover:bg-[#c8ff33] active:scale-[0.99]"
+              >
+                {showExplorer ? "Hide voice preview" : "Explore the smart speaker"}
+              </button>
             </div>
-            <div className="relative z-10 mt-8 flex items-center gap-2">
-              <span className="h-1.5 w-8 rounded-full bg-[#C8F000]" />
-              <span className="h-1.5 w-2 rounded-full bg-[#353A32]" />
-              <span className="h-1.5 w-2 rounded-full bg-[#353A32]" />
-            </div>
+
+            {/* Expandable Interactive Voice Preview */}
+            {showExplorer && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-7 rounded-[14px] border border-[#232F1D] bg-[#0A0E08] p-5"
+              >
+                <div className="flex flex-wrap gap-2">
+                  {SAMPLE_LANGUAGES.map((lang) => (
+                    <button
+                      key={lang.id}
+                      type="button"
+                      onClick={() => speakLanguage(lang)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-semibold transition-colors ${
+                        activeLang.id === lang.id
+                          ? "bg-[#B8FF00] text-[#0A0D08]"
+                          : "border border-[#263220] text-[#D5DBD2] hover:border-[#B8FF00]"
+                      }`}
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                      {lang.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-4 font-display text-[17px] font-semibold text-white">
+                  &ldquo;{activeLang.phrase}&rdquo;
+                </p>
+                <p className="mt-1 text-[13px] text-[#9AA396]">
+                  {activeLang.translation}
+                </p>
+              </motion.div>
+            )}
           </motion.div>
 
-          {/* Card 02 */}
+          {/* Right Column: ADDEK Smart Speaker Showcase Frame */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-            className="relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[16px] bg-[#080A08] p-8 text-white md:p-10"
+            initial={{ opacity: 0, scale: 0.97 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7 }}
+            className="flex flex-col items-center lg:col-span-6"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-[radial-gradient(ellipse_at_bottom,rgba(255,255,255,0.1)_0%,transparent_70%)]"
-            />
-            <div className="relative z-10">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C8F000]">
-                02 — HYBRID INTELLIGENCE
-              </span>
-              <h3 className="mt-3 font-display text-[26px] font-semibold text-white">
-                Hardware-led voice AI
-              </h3>
-              <p className="mt-3 max-w-[420px] text-[15px] leading-[1.65] text-[#A5AA9D]">
-                Bringing AI-powered voice interaction into a dedicated,
-                purpose-built physical device.
-              </p>
+            <div className="w-full max-w-[460px] overflow-hidden rounded-[20px] border border-[#232C1E] bg-[#14181F] shadow-[0_32px_80px_rgba(0,0,0,0.65)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/addek-speaker.jpg"
+                alt="ADDEK Smart Speaker"
+                loading="lazy"
+                className="aspect-square w-full object-cover"
+              />
             </div>
-            <div className="relative z-10 mt-8 flex items-center gap-2">
-              <span className="h-1.5 w-2 rounded-full bg-[#353A32]" />
-              <span className="h-1.5 w-8 rounded-full bg-[#C8F000]" />
-              <span className="h-1.5 w-2 rounded-full bg-[#353A32]" />
-            </div>
+
+            <p className="mt-5 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B8FF00]">
+              DESIGNED AROUND YOUR VOICE
+            </p>
           </motion.div>
         </div>
       </div>

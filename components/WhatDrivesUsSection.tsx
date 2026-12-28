@@ -1,0 +1,84 @@
+"use client";
+
+import { motion } from "framer-motion";
+
+const PILLARS = [
+  {
+    letter: "I",
+    title: "Indigenous",
+    description: "Culture is a starting point for innovation.",
+  },
+  {
+    letter: "S",
+    title: "Smart",
+    description: "Ideas should make a meaningful difference.",
+  },
+  {
+    letter: "É",
+    title: "Efficient",
+    description: "Good design respects everyday realities.",
+  },
+];
+
+export default function WhatDrivesUsSection() {
+  return (
+    <section
+      id="what-drives-us"
+      className="relative overflow-hidden border-t border-[#161D13] bg-[#080A08] py-20 md:py-28 lg:py-32"
+    >
+      {/* Top-right diagonal olive accent block */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-6 top-0 h-28 w-28 opacity-40 md:right-16 md:h-36 md:w-36"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(45deg, #273808 0px, #273808 4px, transparent 4px, transparent 16px)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1380px] px-6 md:px-10 lg:px-16">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+          className="max-w-[820px]"
+        >
+          <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D5DBD2]">
+            WHAT DRIVES US
+          </p>
+
+          <h2 className="font-display text-[42px] font-bold leading-[1.06] tracking-[-0.035em] text-white sm:text-[54px] md:text-[66px]">
+            <span className="block">Your language.</span>
+            <span className="block">Your culture.</span>
+            <span className="block text-[#B8FF00]">Your place in the future.</span>
+          </h2>
+        </motion.div>
+
+        {/* I · S · É Three-Column Pillars */}
+        <div className="mt-16 grid grid-cols-1 gap-10 md:mt-20 md:grid-cols-3 md:gap-12">
+          {PILLARS.map((pillar, idx) => (
+            <motion.div
+              key={pillar.title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.55, delay: idx * 0.1 }}
+              className="border-t border-[#1F271B] pt-8"
+            >
+              <span className="font-display text-[56px] font-bold leading-none text-[#B8FF00] md:text-[64px]">
+                {pillar.letter}
+              </span>
+              <h3 className="mt-5 font-display text-[20px] font-semibold text-white">
+                {pillar.title}
+              </h3>
+              <p className="mt-3 text-[14px] leading-[1.65] text-[#9AA396]">
+                {pillar.description}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -4,31 +4,23 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { label: "The Technology", href: "#technology", id: "technology" },
-  { label: "Our Vision", href: "#vision", id: "vision" },
-  { label: "The Founder", href: "#founder", id: "founder" },
-  { label: "Updates", href: "#updates", id: "updates" },
+  { label: "Who we are", href: "#who-we-are", id: "who-we-are" },
+  { label: "Products", href: "#products", id: "products" },
+  { label: "What drives us", href: "#what-drives-us", id: "what-drives-us" },
 ];
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 12);
-
       const offsets = NAV_LINKS.map((link) => {
         const el = document.getElementById(link.id);
         if (!el) return { id: link.id, top: Infinity };
-        const rect = el.getBoundingClientRect();
-        return { id: link.id, top: Math.abs(rect.top - 140) };
+        return { id: link.id, top: Math.abs(el.getBoundingClientRect().top - 160) };
       });
-
-      const closest = offsets.reduce((prev, curr) =>
-        curr.top < prev.top ? curr : prev
-      );
+      const closest = offsets.reduce((a, b) => (b.top < a.top ? b : a));
       if (closest.top < 420) {
         setActiveSection(closest.id);
       } else if (window.scrollY < 200) {
@@ -41,30 +33,47 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleLinkClick = () => {
-    setMobileOpen(false);
-  };
-
   return (
-    <header
-      className={`sticky top-0 z-50 w-full border-b border-[#1C201B] transition-colors duration-200 ${
-        scrolled ? "bg-[#080A08]/95 backdrop-blur-md" : "bg-[#080A08]"
-      }`}
-    >
-      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 md:px-8 lg:px-16">
-        {/* Left: ADDEK Wordmark in Lemon Green */}
+    <header className="sticky top-0 z-50 w-full border-b border-[#1A2117] bg-[#0A0D08]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-[1380px] items-center justify-between px-6 md:px-10 lg:px-16">
+        {/* Left: Double-chevron mark + lowercase addek */}
         <a
           href="#top"
-          className="font-display text-2xl font-bold tracking-[-0.04em] text-[#C8F000] focus:outline-none"
-          aria-label="ADDEK Home"
+          className="inline-flex items-center gap-2.5 text-white focus:outline-none"
+          aria-label="addek Home"
         >
-          ADDEK
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            className="text-white"
+          >
+            <path
+              d="M4.5 14L12 6.5L19.5 14"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M6.5 19L12 13.5L17.5 19"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="font-display text-[22px] font-bold tracking-[-0.03em] text-white">
+            addek
+          </span>
         </a>
 
-        {/* Centre: Desktop Navigation */}
+        {/* Centre: Navigation links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-10 md:flex"
+          className="hidden items-center gap-9 md:flex"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -72,75 +81,59 @@ export default function Navbar() {
               <a
                 key={link.id}
                 href={link.href}
-                className={`relative py-2 text-[14px] font-medium transition-colors duration-150 ${
+                className={`text-[14px] font-medium transition-colors duration-150 ${
                   isActive
-                    ? "text-[#C8F000]"
-                    : "text-[#D5D8CE] hover:text-white"
+                    ? "text-[#B8FF00]"
+                    : "text-[#D5DBD2] hover:text-white"
                 }`}
               >
                 {link.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#C8F000]"
-                  />
-                )}
               </a>
             );
           })}
         </nav>
 
-        {/* Right: Contact Us CTA + Mobile Toggle */}
+        {/* Right: Pill outlined Get in touch CTA + Mobile toggle */}
         <div className="flex items-center gap-3">
           <a
             href="#contact"
-            className="hidden rounded-[6px] bg-[#C8F000] px-5 py-2.5 text-[14px] font-semibold text-[#080A08] transition-colors duration-150 hover:bg-[#bce200] active:scale-[0.99] md:inline-flex"
+            className="hidden rounded-full border border-white/35 px-6 py-2.5 text-[13px] font-medium text-white transition-all duration-150 hover:border-[#B8FF00] hover:text-[#B8FF00] md:inline-flex"
           >
-            Contact Us
+            Get in touch
           </a>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] border border-[#292D27] text-white md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#222B1E] text-white md:hidden"
             aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#1C201B] bg-[#080A08] px-5 pb-8 pt-4 md:hidden">
-          <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  onClick={handleLinkClick}
-                  className={`flex items-center justify-between rounded-[6px] px-3 py-3 text-[16px] font-medium ${
-                    isActive
-                      ? "bg-[#1C201B] text-[#C8F000]"
-                      : "text-[#D5D8CE] hover:bg-[#1C201B] hover:text-white"
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  {isActive && (
-                    <span className="h-2 w-2 rounded-full bg-[#C8F000]" />
-                  )}
-                </a>
-              );
-            })}
+        <div className="border-t border-[#1A2117] bg-[#0A0D08] px-6 pb-8 pt-4 md:hidden">
+          <nav className="flex flex-col gap-2">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg px-3 py-3 text-[16px] font-medium text-[#D5DBD2] hover:bg-[#141B10] hover:text-[#B8FF00]"
+              >
+                {link.label}
+              </a>
+            ))}
             <a
               href="#contact"
-              onClick={handleLinkClick}
-              className="mt-4 inline-flex w-full items-center justify-center rounded-[6px] bg-[#C8F000] px-5 py-3 text-[15px] font-semibold text-[#080A08]"
+              onClick={() => setMobileOpen(false)}
+              className="mt-3 inline-flex w-full items-center justify-center rounded-full border border-[#B8FF00] bg-[#B8FF00] px-6 py-3 text-[14px] font-semibold text-[#0A0D08]"
             >
-              Contact Us
+              Get in touch
             </a>
           </nav>
         </div>
