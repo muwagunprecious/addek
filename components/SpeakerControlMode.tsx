@@ -233,7 +233,7 @@ export default function SpeakerControlMode({
   const activeBt = btDevices.find((d) => d.connected)?.name ?? "Not connected";
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col bg-[#0A0D08] text-white sm:min-h-[844px] sm:max-w-[430px] sm:overflow-hidden sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#0A0D08] text-white sm:h-[820px] sm:max-h-[92dvh] sm:max-w-[400px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
       {/* Top Dark Companion Header */}
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#1A2117] bg-[#0A0D08]/95 px-4 backdrop-blur-md">
         <button

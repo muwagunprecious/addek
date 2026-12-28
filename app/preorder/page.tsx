@@ -34,51 +34,36 @@ type AppTab = "store" | "customize" | "checkout" | "orders";
 const ONBOARDING_SLIDES = [
   {
     id: "slide-1",
-    eyebrow: "01 · ADDEK SMART SPEAKER",
-    title: "Intelligence built",
-    highlight: "for your home.",
-    description:
-      "360° spatial sound, smart touch display, and hybrid backup battery built for everyday life.",
+    title: "ADDEK",
+    highlight: "Speaker.",
     image: "/images/speaker-obsidian-lime.jpg",
     bgColor: "#080C06",
-    bottomFade: "from-[#080C06] via-[#080C06]/85 to-transparent",
     glowColor: "rgba(184,255,0,0.22)",
     accentHex: "#B8FF00",
-    speakerScale: 1.0,
+    speakerScale: 0.94,
     showLanguages: false,
-    hudBadges: ["360° Spatial Audio", "12hr Backup Battery"],
   },
   {
     id: "slide-2",
-    eyebrow: "02 · MULTILINGUAL VOICE AI",
-    title: "Speaks Yorùbá,",
-    highlight: "Igbo & Hausa.",
-    description:
-      "Speak naturally in your language. ADDEK understands tone, pronunciation, and cultural context.",
+    title: "Yorùbá. Igbo.",
+    highlight: "Hausa.",
     image: "/images/speaker-savannah-gold.jpg",
     bgColor: "#171009",
-    bottomFade: "from-[#171009] via-[#171009]/85 to-transparent",
     glowColor: "rgba(245,158,11,0.26)",
     accentHex: "#F59E0B",
-    speakerScale: 1.12,
+    speakerScale: 1.0,
     showLanguages: true,
-    hudBadges: ["Ẹ káàbọ̀", "Nnọọ", "Barka da zuwa"],
   },
   {
     id: "slide-3",
-    eyebrow: "03 · INTELLIGENT CONTROL",
-    title: "Full control right",
-    highlight: "from your phone.",
-    description:
-      "Monitor battery health, Wi-Fi & Bluetooth connections, sound EQ profiles, and smart daily routines.",
+    title: "Total",
+    highlight: "Control.",
     image: "/images/speaker-titanium-silver.jpg",
     bgColor: "#141D07",
-    bottomFade: "from-[#141D07] via-[#141D07]/85 to-transparent",
-    glowColor: "rgba(184,255,0,0.32)",
+    glowColor: "rgba(184,255,0,0.3)",
     accentHex: "#B8FF00",
-    speakerScale: 1.22,
+    speakerScale: 1.06,
     showLanguages: false,
-    hudBadges: ["86% Battery", "Wi-Fi 6 Active", "Afrobeats EQ"],
   },
 ];
 
@@ -359,48 +344,16 @@ export default function PreOrderMobileApp() {
     return (
       <div
         onWheel={handleWheelAdvance}
-        className="min-h-screen bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:py-6"
+        className="h-[100dvh] w-full overflow-hidden bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:p-4"
       >
         <motion.div
           animate={{ backgroundColor: slide.bgColor }}
-          transition={{ duration: 0.55 }}
-          className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden sm:min-h-[844px] sm:max-w-[430px] sm:rounded-[34px] sm:border sm:border-white/10 sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]"
+          transition={{ duration: 0.5 }}
+          className="relative flex h-full w-full flex-col justify-between overflow-hidden sm:h-[820px] sm:max-h-[92dvh] sm:max-w-[400px] sm:rounded-[34px] sm:border sm:border-white/10 sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]"
         >
-          {/* Full-Bleed Edge-to-Edge Speaker Backdrop (No Boxed Frame!) */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={slide.id}
-              initial={{ opacity: 0, scale: slide.speakerScale * 0.92 }}
-              animate={{ opacity: 1, scale: slide.speakerScale }}
-              exit={{ opacity: 0, scale: slide.speakerScale * 1.08 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none absolute inset-x-0 top-0 h-[62%] overflow-hidden"
-            >
-              {/* Dynamic Colored Halo Behind Speaker */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0"
-                style={{
-                  background: `radial-gradient(circle at 50% 48%, ${slide.glowColor} 0%, transparent 70%)`,
-                }}
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={slide.image}
-                alt={slide.title}
-                className="h-full w-full object-cover object-center"
-              />
-              {/* Seamless Bottom Studio Blend into Slide Background */}
-              <div
-                aria-hidden="true"
-                className={`absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t ${slide.bottomFade}`}
-              />
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Top Bar: Floating Logo + Skip */}
-          <div className="relative z-20 flex items-center justify-between px-6 pt-7">
-            <div className="inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 backdrop-blur-md">
+          {/* Top Bar: Minimal Logo + Skip */}
+          <div className="relative z-20 flex shrink-0 items-center justify-between px-5 pt-5">
+            <div className="inline-flex items-center gap-2">
               <svg
                 width="18"
                 height="18"
@@ -432,60 +385,75 @@ export default function PreOrderMobileApp() {
             <button
               type="button"
               onClick={() => setAppMode("hub")}
-              className="rounded-full border border-white/20 bg-black/35 px-3.5 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur-md transition-colors hover:border-white"
+              className="rounded-full border border-white/20 px-3.5 py-1 text-[11px] font-semibold text-white/85 transition-colors hover:border-white"
             >
               Skip
             </button>
           </div>
 
-          {/* Floating Dynamic HUD Pills Over the Speaker */}
-          <div className="relative z-20 mt-auto px-6 pb-8 pt-64">
+          {/* Center Sharp Frameless Speaker Stage (Fits All Phone Heights) */}
+          <div className="relative flex min-h-0 flex-1 items-center justify-center px-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: `radial-gradient(circle at 50% 50%, ${slide.glowColor} 0%, transparent 66%)`,
+              }}
+            />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={slide.id}
+                initial={{ opacity: 0, scale: slide.speakerScale * 0.9 }}
+                animate={{ opacity: 1, scale: slide.speakerScale }}
+                exit={{ opacity: 0, scale: slide.speakerScale * 1.05 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="relative flex items-center justify-center"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  className="max-h-[42dvh] w-auto max-w-[310px] object-contain"
+                  style={{
+                    WebkitMaskImage:
+                      "radial-gradient(ellipse 68% 68% at 50% 50%, black 58%, transparent 100%)",
+                    maskImage:
+                      "radial-gradient(ellipse 68% 68% at 50% 50%, black 58%, transparent 100%)",
+                  }}
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Minimal Bottom Headline & Controls */}
+          <div className="relative z-20 shrink-0 px-6 pb-6 pt-2">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`content-${slide.id}`}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3 }}
+                className="text-center"
               >
-                {/* Floating Smart Feature Pills */}
-                <div className="mb-5 flex flex-wrap gap-2">
-                  {slide.hudBadges.map((badge) => (
-                    <span
-                      key={badge}
-                      className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
-                    >
-                      {badge}
-                    </span>
-                  ))}
-                </div>
-
-                <p
-                  className="text-[10px] font-bold uppercase tracking-[0.2em]"
-                  style={{ color: slide.accentHex }}
-                >
-                  {slide.eyebrow}
-                </p>
-
-                <h1 className="mt-2 font-display text-[36px] font-bold leading-[1.04] tracking-[-0.035em] text-white">
-                  <span className="block">{slide.title}</span>
-                  <span className="block" style={{ color: slide.accentHex }}>
+                <h1 className="font-display text-[32px] font-bold leading-[1.06] tracking-[-0.035em] text-white sm:text-[36px]">
+                  {slide.title}{" "}
+                  <span style={{ color: slide.accentHex }}>
                     {slide.highlight}
                   </span>
                 </h1>
 
-                {/* Interactive Language Voice Pills on Slide 2 */}
                 {slide.showLanguages && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                     {VOICE_SAMPLES.map((sample, idx) => (
                       <button
                         key={sample.name}
                         type="button"
                         onClick={() => playVoiceSample(idx)}
-                        className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-colors ${
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
                           activeVoiceIdx === idx
                             ? "bg-[#F59E0B] text-[#0A0D08]"
-                            : "border border-white/20 bg-black/35 text-white backdrop-blur-md hover:border-[#F59E0B]"
+                            : "border border-white/20 text-white hover:border-[#F59E0B]"
                         }`}
                       >
                         <Volume2 className="h-3 w-3" />
@@ -497,30 +465,25 @@ export default function PreOrderMobileApp() {
               </motion.div>
             </AnimatePresence>
 
-            {/* Bottom Progress Dots + Scroll/Tap Controls */}
-            <div className="mt-7 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  {ONBOARDING_SLIDES.map((s, idx) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setSlideIdx(idx)}
-                      aria-label={`Slide ${idx + 1}`}
-                      className="h-1.5 rounded-full transition-all"
-                      style={{
-                        width: idx === slideIdx ? 30 : 8,
-                        backgroundColor:
-                          idx === slideIdx
-                            ? slide.accentHex
-                            : "rgba(255,255,255,0.22)",
-                      }}
-                    />
-                  ))}
-                </div>
-                <span className="text-[11px] font-medium text-white/50">
-                  Scroll or tap
-                </span>
+            {/* Progress Dots & Next / Get Started */}
+            <div className="mt-6 space-y-4">
+              <div className="flex items-center justify-center gap-2">
+                {ONBOARDING_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    aria-label={`Slide ${idx + 1}`}
+                    className="h-1.5 rounded-full transition-all"
+                    style={{
+                      width: idx === slideIdx ? 28 : 8,
+                      backgroundColor:
+                        idx === slideIdx
+                          ? slide.accentHex
+                          : "rgba(255,255,255,0.22)",
+                    }}
+                  />
+                ))}
               </div>
 
               <div className="flex items-center gap-3">
@@ -528,7 +491,7 @@ export default function PreOrderMobileApp() {
                   <button
                     type="button"
                     onClick={() => setSlideIdx((i) => i - 1)}
-                    className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md transition-colors hover:border-white"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white"
                     aria-label="Previous slide"
                   >
                     <ArrowLeft className="h-4 w-4" />
@@ -541,7 +504,7 @@ export default function PreOrderMobileApp() {
                     if (isLast) setAppMode("hub");
                     else setSlideIdx((i) => i + 1);
                   }}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-full py-4 text-[14px] font-bold text-[#0A0D08] transition-transform active:scale-[0.99]"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full py-3.5 text-[14px] font-bold text-[#0A0D08] transition-transform active:scale-[0.99]"
                   style={{ backgroundColor: slide.accentHex }}
                 >
                   <span>{isLast ? "Get Started" : "Next"}</span>
@@ -558,8 +521,8 @@ export default function PreOrderMobileApp() {
   // MODE 1: APP HUB (DARK ADDEK WEBSITE THEME GATEWAY)
   if (appMode === "hub") {
     return (
-      <div className="min-h-screen bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:py-6">
-        <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#0A0D08] px-6 py-8 sm:min-h-[844px] sm:max-w-[430px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
+      <div className="h-[100dvh] w-full overflow-hidden bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:p-4">
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0A0D08] px-6 py-6 sm:h-[820px] sm:max-h-[92dvh] sm:max-w-[400px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
           {/* Subtle olive radial glow & concentric arcs */}
           <div
             aria-hidden="true"
@@ -662,7 +625,7 @@ export default function PreOrderMobileApp() {
   // MODE 2: DARK INTELLIGENT SPEAKER COMPANION CONTROL APP
   if (appMode === "control") {
     return (
-      <div className="min-h-screen bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:py-6">
+      <div className="h-[100dvh] w-full overflow-hidden bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:p-4">
         <SpeakerControlMode
           onBackToHub={() => setAppMode("hub")}
           onSwitchToStore={() => {
@@ -676,9 +639,9 @@ export default function PreOrderMobileApp() {
 
   // MODE 3: WHITE E-COMMERCE PRE-ORDER STOREFRONT
   return (
-    <div className="min-h-screen bg-[#EEF1EA] text-[#080A08] sm:flex sm:items-center sm:justify-center sm:py-6">
+    <div className="h-[100dvh] w-full overflow-hidden bg-[#EEF1EA] text-[#080A08] sm:flex sm:items-center sm:justify-center sm:p-4">
       {/* White E-Commerce Mobile App Shell */}
-      <div className="relative flex min-h-screen w-full flex-col bg-white sm:min-h-[844px] sm:max-w-[430px] sm:overflow-hidden sm:rounded-[34px] sm:border sm:border-[#DCE1D6] sm:shadow-[0_32px_90px_rgba(8,10,8,0.14)]">
+      <div className="relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-[820px] sm:max-h-[92dvh] sm:max-w-[400px] sm:rounded-[34px] sm:border sm:border-[#DCE1D6] sm:shadow-[0_32px_90px_rgba(8,10,8,0.14)]">
         {/* Sticky White App Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#EAECE6] bg-white/95 px-4 backdrop-blur-md">
           {activeTab === "store" ? (
