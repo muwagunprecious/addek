@@ -504,8 +504,8 @@ export default function PreOrderMobileApp() {
   // MODE 1: APP HUB (DARK ADDEK WEBSITE THEME GATEWAY)
   if (appMode === "hub") {
     return (
-      <div className="h-[100dvh] w-full overflow-hidden bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:p-4">
-        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0A0D08] px-6 py-6 sm:h-[820px] sm:max-h-[92dvh] sm:max-w-[400px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
+      <div className="min-h-[100dvh] w-full overflow-y-auto bg-[#050704] text-white sm:flex sm:items-center sm:justify-center sm:p-4">
+        <div className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-y-auto bg-[#0A0D08] px-6 py-6 sm:h-[820px] sm:max-h-[92dvh] sm:min-h-0 sm:max-w-[400px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
           {/* Subtle olive radial glow & concentric arcs */}
           <div
             aria-hidden="true"
@@ -556,18 +556,18 @@ export default function PreOrderMobileApp() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
-            className="relative z-10 my-auto py-8"
+            className="relative z-10 my-auto py-5"
           >
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B8FF00]">
               INDIGENOUS. SMART. EFFICIENT.
             </p>
-            <h1 className="mt-3 font-display text-[40px] font-bold leading-[1.02] tracking-[-0.035em] text-white">
+            <h1 className="mt-2.5 font-display text-[36px] font-bold leading-[1.02] tracking-[-0.035em] text-white sm:text-[40px]">
               <span className="block">Technology.</span>
               <span className="block">In our</span>
               <span className="block text-[#B8FF00]">own voice.</span>
             </h1>
 
-            <div className="mx-auto mt-8 h-[210px] w-[210px] overflow-hidden rounded-[22px] border border-[#24301E] bg-[#10160D] shadow-[0_24px_60px_rgba(0,0,0,0.75)]">
+            <div className="mx-auto mt-6 h-[175px] w-[175px] overflow-hidden rounded-[22px] border border-[#24301E] bg-[#10160D] shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:h-[200px] sm:w-[200px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/speaker-obsidian-lime.jpg"
