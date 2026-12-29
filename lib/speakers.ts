@@ -51,12 +51,12 @@ export const SPEAKER_COLORS: SpeakerColor[] = [
     image: "/images/speaker-titanium-silver.jpg",
   },
   {
-    id: "savannah-gold",
-    name: "Savannah Gold",
-    finish: "Warm Bronze · Amber Gold Ring",
-    swatch: "#F59E0B",
-    accent: "#F59E0B",
-    image: "/images/speaker-savannah-gold.jpg",
+    id: "stealth-white",
+    name: "Stealth White",
+    finish: "Matte Carbon · Pure White Ring",
+    swatch: "#FFFFFF",
+    accent: "#B8FF00",
+    image: "/images/speaker-stealth-white.jpg",
   },
 ];
 

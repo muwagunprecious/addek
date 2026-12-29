@@ -34,13 +34,13 @@ const LINEUP = [
     image: "/images/speaker-titanium-silver.jpg",
   },
   {
-    id: "core-gold",
+    id: "core-white",
     badge: "Limited",
     name: "ADDEK Core",
-    finish: "Savannah Gold",
+    finish: "Stealth White",
     spec: "30W · 6-Mic · Smart Display",
     price: 135000,
-    image: "/images/speaker-savannah-gold.jpg",
+    image: "/images/speaker-stealth-white.jpg",
   },
 ];
 

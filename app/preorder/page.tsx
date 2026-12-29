@@ -47,10 +47,10 @@ const ONBOARDING_SLIDES = [
     id: "slide-2",
     title: "Yorùbá. Igbo.",
     highlight: "Hausa.",
-    image: "/images/speaker-savannah-gold.jpg",
-    bgColor: "#171009",
-    glowColor: "rgba(245,158,11,0.26)",
-    accentHex: "#F59E0B",
+    image: "/images/speaker-stealth-white.jpg",
+    bgColor: "#141815",
+    glowColor: "rgba(255,255,255,0.18)",
+    accentHex: "#B8FF00",
     speakerScale: 1.0,
     showLanguages: true,
   },
@@ -103,11 +103,11 @@ const BANNERS = [
     title: "ADDEK Core",
     subtitle: "Smart touch display. Built for every living room.",
     price: "₦135,000",
-    image: "/images/speaker-savannah-gold.jpg",
+    image: "/images/speaker-stealth-white.jpg",
     sizeId: "core",
-    colorId: "savannah-gold",
-    bgClass: "bg-[#171410] text-white",
-    accentText: "text-[#F59E0B]",
+    colorId: "stealth-white",
+    bgClass: "bg-[#121612] text-white",
+    accentText: "text-[#B8FF00]",
   },
   {
     id: "banner-mini",
@@ -158,15 +158,15 @@ const CATALOG_PRODUCTS = [
     image: "/images/speaker-titanium-silver.jpg",
   },
   {
-    id: "cat-core-gold",
+    id: "cat-core-white",
     sizeId: "core",
-    colorId: "savannah-gold",
+    colorId: "stealth-white",
     tag: "Limited",
     name: "ADDEK Core",
-    variant: "Savannah Gold",
+    variant: "Stealth White",
     spec: "30W · 6-Mic · Touch Display",
     priceNgn: 135000,
-    image: "/images/speaker-savannah-gold.jpg",
+    image: "/images/speaker-stealth-white.jpg",
   },
 ];
 
@@ -435,8 +435,8 @@ export default function PreOrderMobileApp() {
                         onClick={() => playVoiceSample(idx)}
                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
                           activeVoiceIdx === idx
-                            ? "bg-[#F59E0B] text-[#0A0D08]"
-                            : "border border-white/20 text-white hover:border-[#F59E0B]"
+                            ? "bg-[#B8FF00] text-[#0A0D08]"
+                            : "border border-white/20 text-white hover:border-[#B8FF00]"
                         }`}
                       >
                         <Volume2 className="h-3 w-3" />
