@@ -105,7 +105,7 @@ export default function WhoWeAreSection() {
             </div>
           </motion.div>
 
-          {/* Right: Editorial Narrative */}
+          {/* Right: Editorial Photo + Narrative */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -113,18 +113,28 @@ export default function WhoWeAreSection() {
             transition={{ duration: 0.65, delay: 0.1 }}
             className="lg:col-span-6"
           >
-            <div className="max-w-[500px]">
+            <div className="max-w-[520px]">
+              <div className="mb-7 overflow-hidden rounded-[16px] border border-[#1E271A] bg-[#0D130A]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/brand/youth-lifestyle.jpg"
+                  alt="ADDEK built around people"
+                  loading="lazy"
+                  className="h-56 w-full object-cover object-top"
+                />
+              </div>
+
               <h3 className="font-display text-[22px] font-medium leading-[1.4] text-white md:text-[26px]">
                 <span className="block">Our story begins with voice.</span>
                 <span className="block">Our ambition reaches further.</span>
               </h3>
 
-              <p className="mt-7 text-[15px] leading-[1.75] text-[#9AA396] md:text-[16px]">
+              <p className="mt-5 text-[15px] leading-[1.75] text-[#9AA396] md:text-[16px]">
                 ADDEK brings a human perspective to technology: the languages we
                 speak, the culture we carry, and the lives we want to build.
               </p>
 
-              <p className="mt-5 text-[15px] leading-[1.75] text-[#9AA396] md:text-[16px]">
+              <p className="mt-4 text-[15px] leading-[1.75] text-[#9AA396] md:text-[16px]">
                 We believe innovation should make room for who we are.
               </p>
             </div>

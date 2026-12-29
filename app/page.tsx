@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import WhoWeAreSection from "@/components/WhoWeAreSection";
 import ProductSection from "@/components/ProductSection";
+import SpeakerLineupSection from "@/components/SpeakerLineupSection";
 import WhatDrivesUsSection from "@/components/WhatDrivesUsSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
@@ -18,6 +19,7 @@ export default function Home() {
           <Hero />
           <WhoWeAreSection />
           <ProductSection />
+          <SpeakerLineupSection />
           <WhatDrivesUsSection />
           <ContactSection />
         </main>
