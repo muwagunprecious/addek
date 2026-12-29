@@ -4,7 +4,6 @@ import { MotionConfig } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import WhoWeAreSection from "@/components/WhoWeAreSection";
-import CultureBannerSection from "@/components/CultureBannerSection";
 import ProductSection from "@/components/ProductSection";
 import SpeakerLineupSection from "@/components/SpeakerLineupSection";
 import WhatDrivesUsSection from "@/components/WhatDrivesUsSection";
@@ -19,7 +18,6 @@ export default function Home() {
         <main className="flex-1">
           <Hero />
           <WhoWeAreSection />
-          <CultureBannerSection />
           <ProductSection />
           <SpeakerLineupSection />
           <WhatDrivesUsSection />
