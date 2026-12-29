@@ -36,35 +36,18 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#1A2117] bg-[#0A0D08]/95 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-[1380px] items-center justify-between px-6 md:px-10 lg:px-16">
-        {/* Left: Double-chevron mark + lowercase addek */}
+        {/* Left: Official ADDEK logo mark + addek wordmark */}
         <a
           href="#top"
           className="inline-flex items-center gap-2.5 text-white focus:outline-none"
           aria-label="addek Home"
         >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-            className="text-white"
-          >
-            <path
-              d="M4.5 14L12 6.5L19.5 14"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M6.5 19L12 13.5L17.5 19"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/brand/addek-mark-lime.png"
+            alt="ADDEK logo"
+            className="h-6 w-6 object-contain"
+          />
           <span className="font-display text-[22px] font-bold tracking-[-0.03em] text-white">
             addek
           </span>

@@ -78,6 +78,46 @@ export default function WhatDrivesUsSection() {
             </motion.div>
           ))}
         </div>
+        {/* Official ADDEK Brand Visual Showcase */}
+        <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {[
+            {
+              src: "/images/brand/ev-speaker.jpg",
+              alt: "ADDEK acoustic hardware craft",
+              label: "PRECISION ACOUSTICS",
+            },
+            {
+              src: "/images/brand/youth-lifestyle.jpg",
+              alt: "ADDEK African cultural identity",
+              label: "BUILT FOR PEOPLE",
+            },
+            {
+              src: "/images/brand/car-speaker.jpg",
+              alt: "ADDEK speaker integration",
+              label: "EVERYDAY REALITIES",
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="group relative overflow-hidden rounded-[16px] border border-[#1E271A] bg-[#0F150C]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.src}
+                alt={item.alt}
+                loading="lazy"
+                className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080A08]/85 via-transparent to-transparent"
+              />
+              <span className="absolute bottom-3.5 left-4 text-[10px] font-bold uppercase tracking-[0.18em] text-[#B8FF00]">
+                {item.label}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

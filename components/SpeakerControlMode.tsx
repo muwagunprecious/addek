@@ -1,95 +1,71 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  BatteryCharging,
+  ArrowRight,
   Bluetooth,
-  Cpu,
+  Check,
   Globe,
-  LogOut,
+  Home,
+  Layers,
   Mic,
-  MicOff,
-  Moon,
-  Pause,
-  Play,
-  Power,
-  Radio,
-  ShieldCheck,
-  SkipBack,
-  SkipForward,
-  Sliders,
-  Sparkles,
-  Volume2,
-  VolumeX,
+  Music,
+  Shield,
+  SlidersHorizontal,
+  Sun,
   Wifi,
 } from "lucide-react";
 
-type ControlTab = "control" | "voice" | "network" | "device";
+type CompanionTab = "home" | "audio" | "voice" | "settings";
+type AssistantLangId = "en" | "yo" | "ig" | "ha";
 
-interface PairedSpeaker {
-  ownerEmail: string;
-  speakerId: string;
-  modelName: string;
-  image: string;
-  room: string;
-  battery: number;
-  isCharging: boolean;
-  wifiName: string;
-  bluetoothDevice: string;
-  firmware: string;
+interface LangOption {
+  id: AssistantLangId;
+  label: string;
+  sublabel?: string;
+  langCode: string;
+  proverbRequest: string;
+  proverbReply: string;
+  proverbMeaning: string;
 }
 
-const DEMO_SPEAKERS: Record<
-  string,
-  { modelName: string; image: string; battery: number }
-> = {
-  "ADK-CORE-8842": {
-    modelName: "ADDEK Core · Obsidian Lime",
-    image: "/images/speaker-obsidian-lime.jpg",
-    battery: 86,
-  },
-  "ADK-PRO-2091": {
-    modelName: "ADDEK Studio Pro · Midnight Cyan",
-    image: "/images/speaker-midnight-cyan.jpg",
-    battery: 94,
-  },
-  "ADK-MINI-4410": {
-    modelName: "ADDEK Mini · Titanium Silver",
-    image: "/images/speaker-titanium-silver.jpg",
-    battery: 72,
-  },
-};
-
-const LANGUAGES = [
+const ASSISTANT_LANGUAGES: LangOption[] = [
   {
-    id: "yoruba",
-    name: "Yorùbá",
-    sample: "Ẹ káàbọ̀ sí ilé. Gbogbo ètò ti ṣetán.",
-    langCode: "yo-NG",
-  },
-  {
-    id: "igbo",
-    name: "Igbo",
-    sample: "Nnọọ n'ụlọ. Ihe niile dị njikere.",
-    langCode: "ig-NG",
-  },
-  {
-    id: "hausa",
-    name: "Hausa",
-    sample: "Barka da zuwa gida. Komai yana aiki lafiya.",
-    langCode: "ha-NG",
-  },
-  {
-    id: "english",
-    name: "English (NG)",
-    sample: "Welcome home. Your ADDEK speaker is connected and ready.",
+    id: "en",
+    label: "English",
     langCode: "en-NG",
+    proverbRequest: "ADDEK, share a proverb for today.",
+    proverbReply:
+      "A river that forgets its source will soon dry up.",
+    proverbMeaning: "Stay rooted in your heritage as you grow.",
+  },
+  {
+    id: "yo",
+    label: "Yorùbá",
+    sublabel: "Yoruba",
+    langCode: "yo-NG",
+    proverbRequest: "ADDEK, sọ òwe kan fún mi lónìí.",
+    proverbReply: "Ìṣẹ́ ni oògùn ìṣẹ́.",
+    proverbMeaning: "Hard work is the cure for poverty.",
+  },
+  {
+    id: "ig",
+    label: "Igbo",
+    langCode: "ig-NG",
+    proverbRequest: "ADDEK, tụọrọ m ilu taa.",
+    proverbReply: "Otu osisi anaghị eme ọhịa.",
+    proverbMeaning: "One tree does not make a forest.",
+  },
+  {
+    id: "ha",
+    label: "Hausa",
+    langCode: "ha-NG",
+    proverbRequest: "ADDEK, faɗa mini karin magana yau.",
+    proverbReply: "Hannu ɗaya ba ya ɗaukar jinka.",
+    proverbMeaning: "One hand alone cannot lift a roof.",
   },
 ];
-
-const EQ_PRESETS = ["Voice Clarity", "Afrobeats Bass", "Balanced", "Night Mode"];
-const STORAGE_KEY = "addek_paired_speaker_v1";
 
 interface Props {
   onBackToHub: () => void;
@@ -100,705 +76,632 @@ export default function SpeakerControlMode({
   onBackToHub,
   onSwitchToStore,
 }: Props) {
-  const [paired, setPaired] = useState<PairedSpeaker | null>(null);
-  const [tab, setTab] = useState<ControlTab>("control");
+  const [setupDone, setSetupDone] = useState(false);
+  const [tab, setTab] = useState<CompanionTab>("home");
+  const [selectedLangId, setSelectedLangId] = useState<AssistantLangId>("en");
 
-  // Login form state
-  const [email, setEmail] = useState("");
-  const [speakerId, setSpeakerId] = useState("");
-  const [loginError, setLoginError] = useState<string | null>(null);
-
-  // Live intelligent speaker controls
-  const [volume, setVolume] = useState(68);
-  const [muted, setMuted] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [micActive, setMicActive] = useState(true);
-  const [ledRingOn, setLedRingOn] = useState(true);
-  const [offlineAiMode, setOfflineAiMode] = useState(true);
-  const [wakeWordOn, setWakeWordOn] = useState(true);
-  const [eqPreset, setEqPreset] = useState("Voice Clarity");
-  const [activeLangId, setActiveLangId] = useState("yoruba");
-  const [autoDetectLang, setAutoDetectLang] = useState(true);
-  const [btDevices, setBtDevices] = useState([
-    { id: "bt-1", name: "iPhone 16 Pro", connected: true },
-    { id: "bt-2", name: "MacBook Pro · Studio", connected: false },
-    { id: "bt-3", name: "Living Room Smart TV", connected: false },
-  ]);
-  const [smartRoutines, setSmartRoutines] = useState([
-    {
-      id: "r1",
-      title: "Morning Briefing (Yorùbá)",
-      time: "7:00 AM · Daily",
-      enabled: true,
-    },
-    {
-      id: "r2",
-      title: "Power Outage Battery Saver",
-      time: "Auto when unplugged",
-      enabled: true,
-    },
-    {
-      id: "r3",
-      title: "Night Mode Quiet Volume",
-      time: "10:30 PM · Daily",
-      enabled: false,
-    },
-  ]);
+  // Interactive companion states
+  const [assemblyAngle, setAssemblyAngle] = useState<"front" | "detail">(
+    "front"
+  );
+  const [btPaired, setBtPaired] = useState(false);
+  const [btPairing, setBtPairing] = useState(false);
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const [micAllowed, setMicAllowed] = useState(true);
+  const [wifiGuideOpen, setWifiGuideOpen] = useState(false);
+  const [appearance, setAppearance] = useState<"Dark" | "Light">("Dark");
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setPaired(JSON.parse(raw) as PairedSpeaker);
+      const savedLang = localStorage.getItem(
+        "addek_assistant_lang"
+      ) as AssistantLangId | null;
+      if (savedLang && ASSISTANT_LANGUAGES.some((l) => l.id === savedLang)) {
+        setSelectedLangId(savedLang);
+      }
     } catch {
       // ignore
     }
   }, []);
 
-  const savePaired = (device: PairedSpeaker | null) => {
-    setPaired(device);
+  const chooseLanguage = (id: AssistantLangId) => {
+    setSelectedLangId(id);
     try {
-      if (device) localStorage.setItem(STORAGE_KEY, JSON.stringify(device));
-      else localStorage.removeItem(STORAGE_KEY);
+      localStorage.setItem("addek_assistant_lang", id);
     } catch {
       // ignore
     }
   };
 
-  const handleLogin = (e: FormEvent) => {
-    e.preventDefault();
-    setLoginError(null);
-    const cleanEmail = email.trim();
-    const cleanId = speakerId.trim().toUpperCase();
+  const activeLang =
+    ASSISTANT_LANGUAGES.find((l) => l.id === selectedLangId) ??
+    ASSISTANT_LANGUAGES[0];
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setLoginError("Please enter a valid account email.");
+  const handlePairBluetooth = () => {
+    if (btPaired) {
+      setBtPaired(false);
       return;
     }
-    if (cleanId.length < 5) {
-      setLoginError("Enter your ADDEK Speaker ID (e.g. ADK-CORE-8842).");
-      return;
-    }
-
-    const known = DEMO_SPEAKERS[cleanId] ?? {
-      modelName: "ADDEK Core · Obsidian Lime",
-      image: "/images/speaker-obsidian-lime.jpg",
-      battery: 88,
-    };
-
-    savePaired({
-      ownerEmail: cleanEmail,
-      speakerId: cleanId,
-      modelName: known.modelName,
-      image: known.image,
-      room: "Living Room",
-      battery: known.battery,
-      isCharging: false,
-      wifiName: "HomeFiber_5G",
-      bluetoothDevice: "iPhone 16 Pro",
-      firmware: "ADDEK OS 2.4.1",
-    });
+    setBtPairing(true);
+    setTimeout(() => {
+      setBtPairing(false);
+      setBtPaired(true);
+    }, 900);
   };
 
-  const fillDemoDevice = (id: string) => {
-    setEmail("owner@addek.africa");
-    setSpeakerId(id);
-    setLoginError(null);
-  };
-
-  const speakTest = (langId: string) => {
-    setActiveLangId(langId);
-    const lang = LANGUAGES.find((l) => l.id === langId);
-    if (!lang) return;
+  const handleTrySample = () => {
+    setSampleOpen(true);
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(lang.sample);
-      u.lang = lang.langCode;
+      const u = new SpeechSynthesisUtterance(activeLang.proverbReply);
+      u.lang = activeLang.langCode;
       u.rate = 0.92;
       window.speechSynthesis.speak(u);
     }
   };
 
-  const toggleBtDevice = (id: string) => {
-    setBtDevices((prev) =>
-      prev.map((d) => ({ ...d, connected: d.id === id ? !d.connected : false }))
-    );
-  };
-
-  const toggleRoutine = (id: string) => {
-    setSmartRoutines((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r))
-    );
-  };
-
-  const activeBt = btDevices.find((d) => d.connected)?.name ?? "Not connected";
+  const isLight = appearance === "Light";
+  const shellBg = isLight
+    ? "bg-white text-[#080A08]"
+    : "bg-[#090C08] text-white";
+  const cardBg = isLight
+    ? "border-[#E5E8E0] bg-[#F5F7F2]"
+    : "border-[#232B20] bg-[#131811]";
+  const mutedText = isLight ? "text-[#5C6358]" : "text-[#9AA396]";
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#0A0D08] text-white sm:h-[820px] sm:max-h-[92dvh] sm:max-w-[400px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)]">
-      {/* Top Dark Companion Header */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#1A2117] bg-[#0A0D08]/95 px-4 backdrop-blur-md">
+    <div
+      className={`relative flex h-full w-full flex-col overflow-hidden transition-colors duration-300 sm:h-[820px] sm:max-h-[92dvh] sm:max-w-[400px] sm:rounded-[34px] sm:border sm:border-[#222B1E] sm:shadow-[0_40px_100px_rgba(0,0,0,0.85)] ${shellBg}`}
+    >
+      {/* Top Bar */}
+      <header
+        className={`sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b px-4 backdrop-blur-md ${
+          isLight
+            ? "border-[#EAECE6] bg-white/95"
+            : "border-[#1A2117] bg-[#090C08]/95"
+        }`}
+      >
         <button
           type="button"
           onClick={onBackToHub}
-          className="rounded-full border border-[#222B1E] px-3 py-1.5 text-[11px] font-semibold text-[#D5DBD2] transition-colors hover:border-[#B8FF00] hover:text-[#B8FF00]"
+          className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+            isLight
+              ? "border-[#DCE1D6] text-[#080A08] hover:border-[#080A08]"
+              : "border-[#252E21] text-[#D5DBD2] hover:border-[#B8FF00] hover:text-[#B8FF00]"
+          }`}
         >
           Hub
         </button>
 
         <div className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#B8FF00]" />
-          <span className="font-display text-[15px] font-bold tracking-[-0.02em] text-white">
-            ADDEK Control
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/brand/addek-mark-lime.png"
+            alt="ADDEK"
+            className="h-4 w-4 object-contain"
+          />
+          <span className="font-display text-[14px] font-bold tracking-[-0.02em]">
+            ADDEK
           </span>
         </div>
 
         <button
           type="button"
           onClick={onSwitchToStore}
-          className="rounded-full bg-[#161F11] px-3 py-1.5 text-[11px] font-semibold text-[#B8FF00] transition-colors hover:bg-[#1F2C18]"
+          className="rounded-full bg-[#B8FF00] px-3 py-1 text-[11px] font-bold text-[#080A08]"
         >
           Store
         </button>
       </header>
 
-      {/* Main Scrollable Content */}
-      <main className="flex-1 overflow-y-auto px-4 pb-28 pt-5">
-        {!paired ? (
-          /* LOGIN & SPEAKER ID PAIRING SCREEN */
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto px-5 pb-24 pt-4">
+        {!setupDone ? (
+          /* SCREEN 1: MEET ADDEK (LANGUAGE PICKER) */
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-col"
           >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B8FF00]">
-              DEVICE COMPANION
-            </p>
-            <h1 className="mt-2 font-display text-[30px] font-bold leading-tight text-white">
-              Connect your <span className="text-[#B8FF00]">ADDEK.</span>
-            </h1>
-            <p className="mt-2 text-[13px] leading-[1.6] text-[#9AA396]">
-              Sign in and enter your Speaker ID to view battery health, active
-              connections, voice languages, and smart controls.
-            </p>
-
-            <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
-              <div>
-                <label
-                  htmlFor="ctrl-email"
-                  className="block text-[12px] font-medium text-[#D5DBD2]"
-                >
-                  Account Email
-                </label>
-                <input
-                  id="ctrl-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="mt-1.5 w-full rounded-[12px] border border-[#222D1D] bg-[#0F150C] px-4 py-3 text-[14px] text-white placeholder:text-[#656F60] focus:border-[#B8FF00] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ctrl-id"
-                  className="block text-[12px] font-medium text-[#D5DBD2]"
-                >
-                  Speaker ID
-                </label>
-                <input
-                  id="ctrl-id"
-                  type="text"
-                  required
-                  value={speakerId}
-                  onChange={(e) => setSpeakerId(e.target.value)}
-                  placeholder="e.g. ADK-CORE-8842"
-                  className="mt-1.5 w-full rounded-[12px] border border-[#222D1D] bg-[#0F150C] px-4 py-3 font-mono text-[14px] uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-[#656F60] focus:border-[#B8FF00] focus:outline-none"
-                />
-              </div>
-
-              {loginError && (
-                <p className="rounded-[10px] border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-[12px] text-red-400">
-                  {loginError}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                className="w-full rounded-full bg-[#B8FF00] py-3.5 text-[14px] font-bold text-[#0A0D08] transition-colors hover:bg-[#c8ff33]"
-              >
-                Pair &amp; Open Controls
-              </button>
-            </form>
-
-            {/* Quick Demo Speaker IDs */}
-            <div className="mt-7 rounded-[16px] border border-[#1E271A] bg-[#0F150C] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9AA396]">
-                TRY A DEMO SPEAKER ID
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {Object.keys(DEMO_SPEAKERS).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => fillDemoDevice(id)}
-                    className="rounded-full border border-[#283521] bg-[#0A0E08] px-3 py-1.5 font-mono text-[11px] font-semibold text-[#B8FF00] transition-colors hover:border-[#B8FF00]"
-                  >
-                    {id}
-                  </button>
-                ))}
-              </div>
+            {/* Branded Lime Logo Banner with Diagonal Stripes */}
+            <div
+              className="relative flex h-28 w-full items-center justify-center overflow-hidden rounded-[16px] bg-[#10160B]"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(-45deg, transparent 0px, transparent 18px, rgba(184,255,0,0.12) 18px, rgba(184,255,0,0.12) 24px)",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/brand/addek-mark-lime.png"
+                alt="ADDEK logo"
+                className="h-14 w-14 object-contain"
+              />
             </div>
-          </motion.div>
-        ) : (
-          /* PAIRED SPEAKER INTELLIGENT DASHBOARD */
-          <div className="space-y-5">
-            {tab === "control" && (
-              <>
-                {/* Live Device Hero Card */}
-                <div className="rounded-[22px] border border-[#1F291A] bg-[#0F150C] p-4">
-                  <div className="flex items-center gap-3.5">
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[14px] border border-[#283521]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={paired.image}
-                        alt={paired.modelName}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-[#B8FF00]" />
-                        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B8FF00]">
-                          ONLINE · {paired.room}
-                        </span>
-                      </div>
-                      <h2 className="mt-1 truncate font-display text-[17px] font-bold text-white">
-                        {paired.modelName}
-                      </h2>
-                      <p className="font-mono text-[11px] text-[#8A9484]">
-                        ID: {paired.speakerId}
-                      </p>
-                    </div>
-                  </div>
 
-                  {/* Battery & Active Connection Bar */}
-                  <div className="mt-4 grid grid-cols-2 gap-2.5">
-                    <div className="rounded-[14px] border border-[#1E271A] bg-[#0A0E08] p-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8A9484]">
-                          Battery
-                        </span>
-                        <BatteryCharging className="h-3.5 w-3.5 text-[#B8FF00]" />
-                      </div>
-                      <p className="mt-1 font-display text-[22px] font-bold text-white">
-                        {paired.battery}%
-                      </p>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#1C2418]">
-                        <div
-                          className="h-full rounded-full bg-[#B8FF00]"
-                          style={{ width: `${paired.battery}%` }}
-                        />
-                      </div>
-                      <p className="mt-1 text-[10px] text-[#8A9484]">
-                        ~10h 20m remaining
-                      </p>
-                    </div>
+            <h1 className="mt-6 font-display text-[32px] font-bold tracking-[-0.03em]">
+              Meet ADDEK.
+            </h1>
+            <p className={`mt-1.5 text-[14px] leading-[1.5] ${mutedText}`}>
+              Choose the language you&apos;d like to use with your assistant.
+            </p>
 
-                    <div className="rounded-[14px] border border-[#1E271A] bg-[#0A0E08] p-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8A9484]">
-                          Connected To
-                        </span>
-                        <Wifi className="h-3.5 w-3.5 text-[#B8FF00]" />
-                      </div>
-                      <p className="mt-1.5 truncate text-[13px] font-semibold text-white">
-                        {paired.wifiName}
-                      </p>
-                      <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-[#9AA396]">
-                        <Bluetooth className="h-3 w-3 text-[#B8FF00]" />
-                        {activeBt}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Volume & Playback Control */}
-                <div className="rounded-[20px] border border-[#1F291A] bg-[#0F150C] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9AA396]">
-                      Volume &amp; Audio
-                    </span>
-                    <span className="font-display text-[13px] font-bold text-[#B8FF00]">
-                      {muted ? "Muted" : `${volume}%`}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setMuted((m) => !m)}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#263220] text-[#B8FF00]"
-                      aria-label={muted ? "Unmute" : "Mute"}
-                    >
-                      {muted ? (
-                        <VolumeX className="h-4 w-4" />
-                      ) : (
-                        <Volume2 className="h-4 w-4" />
-                      )}
-                    </button>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={muted ? 0 : volume}
-                      onChange={(e) => {
-                        setMuted(false);
-                        setVolume(Number(e.target.value));
-                      }}
-                      className="h-1.5 w-full cursor-pointer accent-[#B8FF00]"
-                    />
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-center gap-5 border-t border-[#1C2418] pt-4">
-                    <button
-                      type="button"
-                      className="text-[#9AA396] hover:text-white"
-                      aria-label="Previous"
-                    >
-                      <SkipBack className="h-5 w-5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsPlaying((p) => !p)}
-                      className="flex h-12 w-12 items-center justify-center rounded-full bg-[#B8FF00] text-[#0A0D08]"
-                      aria-label={isPlaying ? "Pause" : "Play"}
-                    >
-                      {isPlaying ? (
-                        <Pause className="h-5 w-5" />
-                      ) : (
-                        <Play className="ml-0.5 h-5 w-5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="text-[#9AA396] hover:text-white"
-                      aria-label="Next"
-                    >
-                      <SkipForward className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Acoustic EQ Presets */}
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9AA396]">
-                    Sound Profile (EQ)
-                  </p>
-                  <div className="mt-2.5 grid grid-cols-2 gap-2">
-                    {EQ_PRESETS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setEqPreset(preset)}
-                        className={`rounded-[12px] border px-3 py-2.5 text-[12px] font-semibold transition-colors ${
-                          eqPreset === preset
-                            ? "border-[#B8FF00] bg-[#162110] text-[#B8FF00]"
-                            : "border-[#1E271A] bg-[#0F150C] text-[#C8D0C4]"
-                        }`}
-                      >
-                        {preset}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Intelligent Quick Toggles */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  {[
-                    {
-                      label: micActive ? "Mic Listening" : "Mic Muted",
-                      active: micActive,
-                      onClick: () => setMicActive((v) => !v),
-                      Icon: micActive ? Mic : MicOff,
-                    },
-                    {
-                      label: ledRingOn ? "LED Ring On" : "LED Ring Off",
-                      active: ledRingOn,
-                      onClick: () => setLedRingOn((v) => !v),
-                      Icon: Sparkles,
-                    },
-                    {
-                      label: "Hybrid Offline AI",
-                      active: offlineAiMode,
-                      onClick: () => setOfflineAiMode((v) => !v),
-                      Icon: Cpu,
-                    },
-                    {
-                      label: 'Wake "Hey ADDEK"',
-                      active: wakeWordOn,
-                      onClick: () => setWakeWordOn((v) => !v),
-                      Icon: Radio,
-                    },
-                  ].map(({ label, active, onClick, Icon }) => (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={onClick}
-                      className={`flex items-center gap-2.5 rounded-[14px] border p-3.5 text-left transition-colors ${
-                        active
-                          ? "border-[#B8FF00]/60 bg-[#141E0F] text-white"
-                          : "border-[#1E271A] bg-[#0F150C] text-[#7D8777]"
-                      }`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          active ? "text-[#B8FF00]" : "text-[#656F60]"
-                        }`}
-                      />
-                      <span className="text-[12px] font-semibold">{label}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {tab === "voice" && (
-              <div className="space-y-5">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8FF00]">
-                    MULTILINGUAL AI
-                  </p>
-                  <h2 className="mt-1 font-display text-[24px] font-bold text-white">
-                    Voice &amp; Languages
-                  </h2>
-                </div>
-
-                <div className="flex items-center justify-between rounded-[14px] border border-[#1F291A] bg-[#0F150C] p-4">
-                  <div>
-                    <p className="text-[14px] font-semibold text-white">
-                      Auto-Detect Language
-                    </p>
-                    <p className="text-[12px] text-[#9AA396]">
-                      Switch seamlessly between Yorùbá, Igbo &amp; Hausa
-                    </p>
-                  </div>
+            {/* 4 Language Cards */}
+            <div className="mt-5 space-y-2.5">
+              {ASSISTANT_LANGUAGES.map((lang) => {
+                const selected = lang.id === selectedLangId;
+                return (
                   <button
+                    key={lang.id}
                     type="button"
-                    onClick={() => setAutoDetectLang((v) => !v)}
-                    className={`h-6 w-11 rounded-full p-0.5 transition-colors ${
-                      autoDetectLang ? "bg-[#B8FF00]" : "bg-[#263220]"
+                    onClick={() => chooseLanguage(lang.id)}
+                    className={`flex w-full items-center justify-between rounded-[14px] border px-4 py-3.5 text-left transition-all ${
+                      selected
+                        ? "border-[#B8FF00] bg-[#131C0D] text-white"
+                        : `${cardBg}`
                     }`}
                   >
-                    <span
-                      className={`block h-5 w-5 rounded-full bg-[#0A0D08] transition-transform ${
-                        autoDetectLang ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
+                    <div>
+                      <p className="text-[15px] font-bold">{lang.label}</p>
+                      {lang.sublabel && (
+                        <p className={`text-[12px] ${mutedText}`}>
+                          {lang.sublabel}
+                        </p>
+                      )}
+                    </div>
+                    {selected ? (
+                      <Check className="h-4 w-4 text-[#B8FF00]" />
+                    ) : (
+                      <span className="h-4 w-4 rounded-full border border-[#465141]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className={`mt-4 text-[12px] leading-[1.5] ${mutedText}`}>
+              This saves your preference here. Available voice languages depend
+              on your device.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setSetupDone(true)}
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#B8FF00] py-3.5 text-[14px] font-bold text-[#080A08] transition-transform active:scale-[0.99]"
+            >
+              <span>Continue to Home</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </motion.div>
+        ) : (
+          <AnimatePresence mode="wait">
+            {/* TAB 1: HOME — YOUR ADDEK. */}
+            {tab === "home" && (
+              <motion.div
+                key="home"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+              >
+                <h1 className="font-display text-[32px] font-bold tracking-[-0.03em]">
+                  Your ADDEK.
+                </h1>
+
+                {/* Speaker 3D / Assembly Showcase Card */}
+                <div className="relative mt-4 flex h-[300px] flex-col items-center justify-center overflow-hidden rounded-[20px] border border-[#232B20] bg-[#131912]">
+                  {/* Perspective floor grid */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-25"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to right, #3E4C38 1px, transparent 1px), linear-gradient(to bottom, #3E4C38 1px, transparent 1px)",
+                      backgroundSize: "24px 18px",
+                    }}
+                  />
+
+                  {/* Speaker image toggling between Front & Acoustic Detail */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={
+                      assemblyAngle === "front"
+                        ? "/images/speaker-obsidian-lime.jpg"
+                        : "/images/brand/ev-speaker.jpg"
+                    }
+                    alt="Your ADDEK Speaker"
+                    className={`relative z-10 transition-all duration-300 ${
+                      assemblyAngle === "front"
+                        ? "h-[230px] w-[230px] rounded-[16px] object-cover"
+                        : "h-full w-full object-cover opacity-90"
+                    }`}
+                  />
+
+                  {/* Assembly Angle Switch Button */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAssemblyAngle((a) =>
+                        a === "front" ? "detail" : "front"
+                      )
+                    }
+                    className="absolute bottom-3.5 right-3.5 z-20 inline-flex items-center gap-2 rounded-[12px] border border-[#2E382A] bg-[#0B0F0A]/90 px-4 py-2 text-[13px] font-bold text-white backdrop-blur-md transition-colors hover:border-[#B8FF00]"
+                  >
+                    <span>
+                      {assemblyAngle === "front" ? "Assembly" : "Front View"}
+                    </span>
+                    <Layers className="h-4 w-4 text-[#B8FF00]" />
                   </button>
                 </div>
 
-                <div className="space-y-2.5">
-                  {LANGUAGES.map((lang) => {
-                    const active = activeLangId === lang.id;
-                    return (
-                      <button
-                        key={lang.id}
-                        type="button"
-                        onClick={() => speakTest(lang.id)}
-                        className={`flex w-full items-center justify-between rounded-[14px] border p-4 text-left transition-colors ${
-                          active
-                            ? "border-[#B8FF00] bg-[#141E0F]"
-                            : "border-[#1E271A] bg-[#0F150C]"
-                        }`}
-                      >
-                        <div>
-                          <p className="font-display text-[15px] font-bold text-white">
-                            {lang.name}
-                          </p>
-                          <p className="mt-0.5 text-[12px] text-[#9AA396]">
-                            &ldquo;{lang.sample}&rdquo;
-                          </p>
-                        </div>
-                        <Volume2
-                          className={`h-4 w-4 shrink-0 ${
-                            active ? "text-[#B8FF00]" : "text-[#656F60]"
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9AA396]">
-                    Smart Routines
-                  </p>
-                  <div className="mt-2.5 space-y-2.5">
-                    {smartRoutines.map((r) => (
-                      <div
-                        key={r.id}
-                        className="flex items-center justify-between rounded-[14px] border border-[#1E271A] bg-[#0F150C] p-3.5"
-                      >
-                        <div className="flex items-center gap-3">
-                          <Moon className="h-4 w-4 text-[#B8FF00]" />
-                          <div>
-                            <p className="text-[13px] font-semibold text-white">
-                              {r.title}
-                            </p>
-                            <p className="text-[11px] text-[#8A9484]">
-                              {r.time}
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleRoutine(r.id)}
-                          className={`h-6 w-11 rounded-full p-0.5 transition-colors ${
-                            r.enabled ? "bg-[#B8FF00]" : "bg-[#263220]"
-                          }`}
-                        >
-                          <span
-                            className={`block h-5 w-5 rounded-full bg-[#0A0D08] transition-transform ${
-                              r.enabled ? "translate-x-5" : "translate-x-0"
-                            }`}
-                          />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {tab === "network" && (
-              <div className="space-y-5">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8FF00]">
-                    CONNECTIONS
-                  </p>
-                  <h2 className="mt-1 font-display text-[24px] font-bold text-white">
-                    Wi-Fi &amp; Bluetooth
-                  </h2>
-                </div>
-
-                <div className="rounded-[16px] border border-[#1F291A] bg-[#0F150C] p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Wifi className="h-5 w-5 text-[#B8FF00]" />
+                {/* Quick Action Rows */}
+                <div className="mt-4 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setTab("audio")}
+                    className={`flex w-full items-center justify-between rounded-[16px] border p-4 text-left transition-colors hover:border-[#B8FF00] ${cardBg}`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#1C2318] text-[#B8FF00]">
+                        <Bluetooth className="h-5 w-5" />
+                      </span>
                       <div>
-                        <p className="text-[14px] font-semibold text-white">
-                          {paired.wifiName}
-                        </p>
-                        <p className="text-[11px] text-[#9AA396]">
-                          Wi-Fi 6 · Strong Signal (98%)
+                        <p className="text-[15px] font-bold">Bluetooth audio</p>
+                        <p className={`text-[12px] ${mutedText}`}>
+                          Play from an audio app on your phone
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-[#B8FF00]/15 px-2.5 py-1 text-[10px] font-bold text-[#B8FF00]">
-                      Connected
-                    </span>
-                  </div>
-                </div>
+                    <ArrowRight className={`h-4 w-4 ${mutedText}`} />
+                  </button>
 
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9AA396]">
-                    Bluetooth Devices
-                  </p>
-                  <div className="mt-2.5 space-y-2.5">
-                    {btDevices.map((dev) => (
-                      <button
-                        key={dev.id}
-                        type="button"
-                        onClick={() => toggleBtDevice(dev.id)}
-                        className="flex w-full items-center justify-between rounded-[14px] border border-[#1E271A] bg-[#0F150C] p-4 text-left"
-                      >
-                        <div className="flex items-center gap-3">
-                          <Bluetooth
-                            className={`h-4 w-4 ${
-                              dev.connected
-                                ? "text-[#B8FF00]"
-                                : "text-[#656F60]"
-                            }`}
-                          />
-                          <span className="text-[13px] font-semibold text-white">
-                            {dev.name}
-                          </span>
-                        </div>
-                        <span
-                          className={`text-[11px] font-semibold ${
-                            dev.connected ? "text-[#B8FF00]" : "text-[#7D8777]"
-                          }`}
-                        >
-                          {dev.connected ? "Connected" : "Tap to pair"}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTab("voice")}
+                    className={`flex w-full items-center justify-between rounded-[16px] border p-4 text-left transition-colors hover:border-[#B8FF00] ${cardBg}`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#1C2318] text-[#B8FF00]">
+                        <Mic className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-[15px] font-bold">Voice assistant</p>
+                        <p className={`text-[12px] ${mutedText}`}>
+                          Active language: {activeLang.label}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className={`h-4 w-4 ${mutedText}`} />
+                  </button>
                 </div>
-              </div>
+              </motion.div>
             )}
 
-            {tab === "device" && (
-              <div className="space-y-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8FF00]">
-                    DEVICE HEALTH
-                  </p>
-                  <h2 className="mt-1 font-display text-[24px] font-bold text-white">
-                    {paired.modelName}
-                  </h2>
+            {/* TAB 2: AUDIO — BLUETOOTH AUDIO. */}
+            {tab === "audio" && (
+              <motion.div
+                key="audio"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+              >
+                {/* Concentric Sonar Rings Visual */}
+                <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-[20px] border border-[#232B20] bg-[#131811]">
+                  {[148, 120, 94, 68].map((size, idx) => (
+                    <span
+                      key={size}
+                      aria-hidden="true"
+                      style={{ width: size, height: size }}
+                      className={`absolute rounded-full border ${
+                        btPaired
+                          ? "border-[#B8FF00]/35"
+                          : "border-[#2B3527]"
+                      } ${idx === 0 && btPairing ? "animate-ping" : ""}`}
+                    />
+                  ))}
+                  <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#B8FF00] text-[#080A08] shadow-[0_0_24px_rgba(184,255,0,0.45)]">
+                    <Bluetooth className="h-6 w-6" />
+                  </div>
                 </div>
 
-                <div className="space-y-2.5 rounded-[16px] border border-[#1E271A] bg-[#0F150C] p-4 text-[13px]">
-                  <div className="flex justify-between border-b border-[#1C2418] pb-2.5">
-                    <span className="text-[#8A9484]">Speaker ID</span>
-                    <span className="font-mono font-semibold text-white">
-                      {paired.speakerId}
-                    </span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#1C2418] pb-2.5">
-                    <span className="text-[#8A9484]">Owner Account</span>
-                    <span className="text-white">{paired.ownerEmail}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#1C2418] pb-2.5">
-                    <span className="text-[#8A9484]">Firmware</span>
-                    <span className="inline-flex items-center gap-1 text-[#B8FF00]">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      {paired.firmware}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#8A9484]">Room</span>
-                    <span className="text-white">{paired.room}</span>
+                <h1 className="mt-5 font-display text-[30px] font-bold tracking-[-0.03em]">
+                  Bluetooth audio.
+                </h1>
+                <p className={`mt-1 text-[14px] ${mutedText}`}>
+                  Play from your favourite app.
+                </p>
+
+                {/* ADDEK Speaker Status Card */}
+                <div
+                  className={`mt-5 flex items-center gap-3.5 rounded-[16px] border p-4 ${cardBg}`}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#1C2318] text-[#B8FF00]">
+                    <Bluetooth className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[15px] font-bold">ADDEK speaker</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[#9AA396]">
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          btPaired ? "bg-[#B8FF00]" : "border border-[#7E877A]"
+                        }`}
+                      />
+                      {btPairing
+                        ? "Searching for ADDEK speaker..."
+                        : btPaired
+                        ? "Connected · Ready to play audio"
+                        : "Bluetooth status unavailable"}
+                    </p>
                   </div>
                 </div>
+
+                <p className={`mt-5 text-[13px] leading-[1.6] ${mutedText}`}>
+                  Pair in your phone&apos;s Bluetooth settings, then use your
+                  phone to play audio and adjust the volume.
+                </p>
 
                 <button
                   type="button"
-                  onClick={() => savePaired(null)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-red-500/40 bg-red-500/10 py-3.5 text-[13px] font-semibold text-red-400 transition-colors hover:bg-red-500/20"
+                  onClick={handlePairBluetooth}
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#B8FF00] py-3.5 text-[14px] font-bold text-[#080A08] transition-transform active:scale-[0.99]"
                 >
-                  <LogOut className="h-4 w-4" />
-                  Disconnect &amp; Sign Out
+                  <span>
+                    {btPaired ? "Disconnect speaker" : "Pair your phone"}
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
                 </button>
-              </div>
+              </motion.div>
             )}
-          </div>
+
+            {/* TAB 3: VOICE — SPEAK YOUR WAY. */}
+            {tab === "voice" && (
+              <motion.div
+                key="voice"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+              >
+                {/* Branded Lime Logo Banner */}
+                <div
+                  className="relative flex h-28 w-full items-center justify-center overflow-hidden rounded-[16px] bg-[#10160B]"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(-45deg, transparent 0px, transparent 18px, rgba(184,255,0,0.12) 18px, rgba(184,255,0,0.12) 24px)",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/brand/addek-mark-lime.png"
+                    alt="ADDEK logo"
+                    className="h-14 w-14 object-contain"
+                  />
+                </div>
+
+                <h1 className="mt-5 font-display text-[30px] font-bold tracking-[-0.03em]">
+                  Speak your way.
+                </h1>
+
+                {/* Assistant Language Row */}
+                <button
+                  type="button"
+                  onClick={() => setSetupDone(false)}
+                  className={`mt-4 flex w-full items-center justify-between rounded-[16px] border p-4 text-left transition-colors hover:border-[#B8FF00] ${cardBg}`}
+                >
+                  <div className="flex items-center gap-3.5">
+                    <Globe className="h-5 w-5 text-[#B8FF00]" />
+                    <div>
+                      <p className="text-[15px] font-bold">
+                        Assistant language
+                      </p>
+                      <p className={`text-[13px] ${mutedText}`}>
+                        {activeLang.label}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className={`h-4 w-4 ${mutedText}`} />
+                </button>
+
+                {/* Voice Sample Card */}
+                <div className={`mt-4 rounded-[18px] border p-5 ${cardBg}`}>
+                  <p className={`text-[12px] ${mutedText}`}>
+                    {activeLang.label} voice sample · uses no microphone
+                  </p>
+                  <h2 className="mt-2 font-display text-[20px] font-bold leading-snug">
+                    {sampleOpen
+                      ? "Sample proverb response"
+                      : "Voice connection unavailable"}
+                  </h2>
+
+                  {sampleOpen ? (
+                    <div className="mt-3 space-y-2.5 rounded-[12px] border border-[#263121] bg-[#0B0F0A] p-3.5 text-[13px] text-white">
+                      <p className="text-[#9AA396]">
+                        You: &ldquo;{activeLang.proverbRequest}&rdquo;
+                      </p>
+                      <p className="font-semibold text-[#B8FF00]">
+                        ADDEK: &ldquo;{activeLang.proverbReply}&rdquo;
+                      </p>
+                      <p className="text-[12px] text-[#B8C0B4]">
+                        {activeLang.proverbMeaning}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className={`mt-1.5 text-[13px] leading-[1.55] ${mutedText}`}>
+                      Try a sample to see how a proverb request appears.
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleTrySample}
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#B8FF00] py-3.5 text-[14px] font-bold text-[#080A08] transition-transform active:scale-[0.99]"
+                  >
+                    <span>Try sample conversation</span>
+                    <Mic className="h-4 w-4" />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* TAB 4: SETTINGS */}
+            {tab === "settings" && (
+              <motion.div
+                key="settings"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+              >
+                <h1 className="font-display text-[32px] font-bold tracking-[-0.03em]">
+                  Settings
+                </h1>
+
+                <div className="mt-5 space-y-3">
+                  {/* Language */}
+                  <button
+                    type="button"
+                    onClick={() => setSetupDone(false)}
+                    className={`flex w-full items-center justify-between rounded-[16px] border p-4 text-left hover:border-[#B8FF00] ${cardBg}`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#1C2318] text-[#B8FF00]">
+                        <Globe className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-[15px] font-bold">Language</p>
+                        <p className={`text-[12px] ${mutedText}`}>
+                          {activeLang.label}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className={`h-4 w-4 ${mutedText}`} />
+                  </button>
+
+                  {/* Wi-Fi */}
+                  <div className={`rounded-[16px] border ${cardBg}`}>
+                    <button
+                      type="button"
+                      onClick={() => setWifiGuideOpen((o) => !o)}
+                      className="flex w-full items-center justify-between p-4 text-left"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#1C2318] text-[#B8FF00]">
+                          <Wifi className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <p className="text-[15px] font-bold">Wi-Fi</p>
+                          <p className={`text-[12px] ${mutedText}`}>
+                            Find setup guidance
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowRight className={`h-4 w-4 ${mutedText}`} />
+                    </button>
+                    {wifiGuideOpen && (
+                      <div
+                        className={`border-t border-[#232B20] px-4 pb-4 pt-3 text-[12px] ${mutedText}`}
+                      >
+                        1. Power on your ADDEK speaker. 2. Hold the top ring for
+                        3 seconds until the lime pulse appears. 3. Connect to
+                        ADDEK-Setup Wi-Fi from your phone settings.
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Voice privacy */}
+                  <button
+                    type="button"
+                    onClick={() => setMicAllowed((m) => !m)}
+                    className={`flex w-full items-center justify-between rounded-[16px] border p-4 text-left hover:border-[#B8FF00] ${cardBg}`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#1C2318] text-[#B8FF00]">
+                        <Shield className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-[15px] font-bold">Voice privacy</p>
+                        <p className={`text-[12px] ${mutedText}`}>
+                          Microphone access ·{" "}
+                          {micAllowed ? "Enabled" : "Muted"}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className={`h-4 w-4 ${mutedText}`} />
+                  </button>
+
+                  {/* Assembly */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssemblyAngle((a) =>
+                        a === "front" ? "detail" : "front"
+                      );
+                      setTab("home");
+                    }}
+                    className={`flex w-full items-center justify-between rounded-[16px] border p-4 text-left hover:border-[#B8FF00] ${cardBg}`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#1C2318] text-[#B8FF00]">
+                        <Layers className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-[15px] font-bold">Assembly</p>
+                        <p className={`text-[12px] ${mutedText}`}>
+                          See your ADDEK from two angles
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className={`h-4 w-4 ${mutedText}`} />
+                  </button>
+
+                  {/* Appearance */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAppearance((a) => (a === "Dark" ? "Light" : "Dark"))
+                    }
+                    className={`flex w-full items-center justify-between rounded-[16px] border p-4 text-left hover:border-[#B8FF00] ${cardBg}`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#1C2318] text-[#B8FF00]">
+                        <Sun className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-[15px] font-bold">Appearance</p>
+                        <p className={`text-[12px] ${mutedText}`}>
+                          {appearance}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className={`h-4 w-4 ${mutedText}`} />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         )}
       </main>
 
-      {/* Bottom Tab Bar (Only shown when paired) */}
-      {paired && (
+      {/* Bottom 4-Tab Bar (Home, Audio, Voice, Settings) */}
+      {setupDone && (
         <nav
-          aria-label="Speaker Control Navigation"
-          className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-[#1A2117] bg-[#0A0D08]/95 px-2 py-2.5 backdrop-blur-md"
+          aria-label="ADDEK Companion Navigation"
+          className={`sticky bottom-0 z-30 grid grid-cols-4 border-t px-2 py-2 backdrop-blur-md ${
+            isLight
+              ? "border-[#EAECE6] bg-white/95"
+              : "border-[#1A2117] bg-[#090C08]/95"
+          }`}
         >
           {[
-            { id: "control" as ControlTab, label: "Control", Icon: Sliders },
-            { id: "voice" as ControlTab, label: "Voice AI", Icon: Globe },
-            { id: "network" as ControlTab, label: "Network", Icon: Wifi },
-            { id: "device" as ControlTab, label: "Device", Icon: Power },
+            { id: "home" as CompanionTab, label: "Home", Icon: Home },
+            { id: "audio" as CompanionTab, label: "Audio", Icon: Music },
+            { id: "voice" as CompanionTab, label: "Voice", Icon: Mic },
+            {
+              id: "settings" as CompanionTab,
+              label: "Settings",
+              Icon: SlidersHorizontal,
+            },
           ].map(({ id, label, Icon }) => {
             const active = tab === id;
             return (
@@ -806,14 +709,16 @@ export default function SpeakerControlMode({
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-[12px] py-1.5 transition-colors ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-[12px] py-2 transition-colors ${
                   active
-                    ? "bg-[#162110] text-[#B8FF00]"
-                    : "text-[#8A9484] hover:text-white"
+                    ? isLight
+                      ? "border border-[#080A08] bg-[#080A08] text-[#B8FF00]"
+                      : "border border-[#2D3829] bg-[#121810] text-[#B8FF00]"
+                    : `${mutedText}`
                 }`}
               >
                 <Icon className="h-4 w-4" />
-                <span className="text-[10px] font-semibold">{label}</span>
+                <span className="text-[11px] font-semibold">{label}</span>
               </button>
             );
           })}
